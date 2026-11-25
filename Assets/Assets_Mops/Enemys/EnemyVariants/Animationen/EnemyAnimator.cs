@@ -16,7 +16,7 @@ public class EnemyAnimator : MonoBehaviour
     [Header("Shoot Animation")]
     [SerializeField] private string shootClipName = "Robot_Shooting";
 
-        [Tooltip("Tempo der Schuss-Animation (2 = doppelt so schnell). Braucht im Animator den Float-Parameter 'ShootSpeed' als Multiplier am Schuss-State.")]
+    [Tooltip("Tempo der Schuss-Animation (2 = doppelt so schnell). Braucht im Animator den Float-Parameter 'ShootSpeed' als Multiplier am Schuss-State.")]
     [SerializeField] private float shootAnimationSpeed = 1f;
     private float shootAnimationDuration = 0.5f;
 
@@ -35,12 +35,14 @@ public class EnemyAnimator : MonoBehaviour
 
     void Start()
     {
+
         GameObject playerObj = GameObject.FindGameObjectWithTag("Player");
         if (playerObj != null)
             player = playerObj.transform;
 
         lastPosition = transform.position;
         CacheShootAnimationDuration();
+        CacheAttackAnimationDuration();
     }
 
     void CacheShootAnimationDuration()
@@ -76,6 +78,8 @@ public class EnemyAnimator : MonoBehaviour
 
     void Update()
     {
+        if (animator == null) return;
+
         float speed = Vector3.Distance(transform.position, lastPosition) / Mathf.Max(Time.deltaTime, 0.0001f);
         lastPosition = transform.position;
 
@@ -116,5 +120,47 @@ public class EnemyAnimator : MonoBehaviour
     {
         yield return new WaitForSeconds(shootAnimationDuration);
         animator.SetBool("IsShooting", false);
+    }
+
+    // ── Angriff (Melee / Dash / Gaertner) ─────────────────
+
+    [Header("Attack Animation")]
+    [Tooltip("Name des Angriffs-Clips im Animator, z.B. Gardener_Attack")]
+    [SerializeField] private string attackClipName = "Melee_Attack";
+    private float attackAnimationDuration = 0.5f;
+
+    void CacheAttackAnimationDuration()
+    {
+        if (animator == null || animator.runtimeAnimatorController == null) return;
+
+        foreach (AnimationClip clip in animator.runtimeAnimatorController.animationClips)
+        {
+            if (clip.name == attackClipName)
+            {
+                attackAnimationDuration = clip.length;
+                break;
+            }
+        }
+    }
+
+    /// <summary>Startet die Angriffs-Animation (Trigger "Attack", Bool "IsAttacking").</summary>
+    public void TriggerAttack()
+    {
+        if (animator == null || !HasParameter("Attack", AnimatorControllerParameterType.Trigger)) return;
+
+        animator.SetTrigger("Attack");
+
+        if (HasParameter("IsAttacking", AnimatorControllerParameterType.Bool))
+        {
+            animator.SetBool("IsAttacking", true);
+            StopCoroutine(nameof(ClearAttackingFlagAfterDelay));
+            StartCoroutine(nameof(ClearAttackingFlagAfterDelay));
+        }
+    }
+
+    IEnumerator ClearAttackingFlagAfterDelay()
+    {
+        yield return new WaitForSeconds(attackAnimationDuration);
+        animator.SetBool("IsAttacking", false);
     }
 }
