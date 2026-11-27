@@ -22,6 +22,11 @@ public class TutorialManager : MonoBehaviour
         [TextArea(2, 4)] public string text;
         [Tooltip("Sprachaufnahme fuer diese Zeile (optional). Leer = nur Text mit Tipp-Geraeusch")]
         public AudioClip voice;
+
+        [Tooltip("Optional: Kamera faehrt bei dieser Zeile hierhin (leeres Objekt in der Szene)")]
+        public Transform cameraFocus;
+        [Tooltip("Kamera faehrt bei dieser Zeile zurueck zum Spieler")]
+        public bool cameraBackToPlayer;
     }
 
     [Header("Incoming Call")]
@@ -35,6 +40,16 @@ public class TutorialManager : MonoBehaviour
     [Header("Ablauf")]
     [Tooltip("Aus = startet nicht von selbst (z.B. im Fight Room, dort steuern die EnemyIntroRoom-Trigger den Call)")]
     [SerializeField] private bool playOnStart = true;
+
+    [Tooltip("An = Spieler bleibt waehrend des ganzen Anrufs stehen (sonst nur bis zum Annehmen)")]
+    [SerializeField] private bool lockPlayerDuringCall = false;
+    [Tooltip("An = Anruf startet, wenn der Spieler in den Collider (Is Trigger) an diesem Objekt laeuft")]
+    [SerializeField] private bool playOnTriggerEnter = false;
+
+    [Header("Kamerafahrt (Camera Focus pro Zeile)")]
+    [SerializeField] private float cameraMoveTime = 0.8f;
+    [Tooltip("Orthographic Size waehrend der Fahrt. 0 = Zoom nicht aendern")]
+    [SerializeField] private float cameraZoom = 0f;
 
     [Header("Nachrichten")]
     [Tooltip("Bereich fuer die Nachrichten, Pivot oben")]
@@ -108,11 +123,15 @@ public class TutorialManager : MonoBehaviour
     public static bool IsRunning { get; private set; }
     private bool callActive;
 
-    // Bleibt gesetzt bis das Spiel neu gestartet wird
-    private static bool hasShown = false;
+    // Pro Szene merken, ob der Anruf schon kam (bleibt bis zum Neustart / Profil laden)
+    private static readonly HashSet<string> shownScenes = new HashSet<string>();
 
     /// <summary>Beim Starten/Laden eines Profils darf das Tutorial wieder kommen.</summary>
-    public static void ResetSession() => hasShown = false;
+    public static void ResetSession() => shownScenes.Clear();
+
+    private bool AlreadyShown() =>
+        shownScenes.Contains(gameObject.scene.path) ||
+        SaveSystem.IsLevelCompleted(SaveSystem.GetLevelId(gameObject.scene.path));
 
     private PlayerMovement playerMovement;
     private InteractKeys interactKeys;
@@ -132,10 +151,18 @@ public class TutorialManager : MonoBehaviour
         if (!playOnStart) return;
 
         // Nur bis das Level einmal geschafft ist (Boss besiegt)
-        if (hasShown || SaveSystem.IsLevelCompleted(SaveSystem.GetLevelId(gameObject.scene.path))) return;
+        if (AlreadyShown()) return;
 
         StartCoroutine(RunCall());
     }
+
+    private void OnTriggerEnter2D(Collider2D other)
+    {
+        if (!playOnTriggerEnter || callActive || !other.CompareTag("Player")) return;
+        if (AlreadyShown()) return;
+        StartCoroutine(RunCall());
+    }
+
 
     private IEnumerator RunCall()
     {
@@ -148,8 +175,8 @@ public class TutorialManager : MonoBehaviour
             yield break;
         }
 
-        hasShown = true;
-        yield return PlayPart(lines, true, true, false);
+        shownScenes.Add(gameObject.scene.path);
+        yield return PlayPart(lines, true, true, lockPlayerDuringCall);
     }
 
     /// <summary>
@@ -202,6 +229,11 @@ public class TutorialManager : MonoBehaviour
             incomingPanel.SetActive(false);
         }
 
+        // Kamerafahrten gehen nur, wenn der Spieler steht
+        if (HasCameraFocus(partLines))
+            lockWholeTime = true;
+
+
         if (!lockWholeTime)
         {
             IsRunning = false;
@@ -212,6 +244,10 @@ public class TutorialManager : MonoBehaviour
         foreach (CallLine line in partLines)
         {
             if (line == null || string.IsNullOrEmpty(line.text)) continue;
+
+            if (line.cameraFocus != null) FocusCamera(line.cameraFocus.position);
+            else if (line.cameraBackToPlayer) FocusPlayer();
+
 
             CallMessageView view = SpawnRow(line);
             PlayVoice(line.voice);
@@ -232,6 +268,11 @@ public class TutorialManager : MonoBehaviour
 
         // ── 3. Teil zu Ende, Nachrichten verschwinden (bei hangUp: auflegen) ──
         yield return new WaitForSeconds(endDelay);
+
+
+        // Kamera zurueck zum Spieler, bevor er wieder laufen darf
+        if (camMoved)
+            yield return ReturnCamera();
 
         if (hangUp && audioSource != null && hangUpClip != null)
             audioSource.PlayOneShot(hangUpClip);
@@ -508,7 +549,7 @@ public class TutorialManager : MonoBehaviour
         audioSource.Play();
     }
 
-     private void StopLoop()
+    private void StopLoop()
     {
         // Nur stoppen, wenn gerade wirklich etwas klingelt.
         // Sonst wuerde Stop() auch den Auflege-Sound sofort abschneiden.
@@ -539,8 +580,88 @@ public class TutorialManager : MonoBehaviour
     private static string KeyName(KeyCode key) =>
         key == KeyCode.Space ? "SPACE" : key.ToString().ToUpper();
 
+    // ── Kamerafahrt ───────────────────────────────────────
+
+    private Camera cam;
+    private Vector3 camLocalStart;
+    private float camSizeStart;
+    private bool camMoved;
+    private Coroutine camRoutine;
+
+    private static bool HasCameraFocus(CallLine[] part)
+    {
+        foreach (CallLine l in part)
+            if (l != null && l.cameraFocus != null) return true;
+        return false;
+    }
+
+    private void FocusCamera(Vector3 target)
+    {
+        if (cam == null) cam = Camera.main;
+        if (cam == null) return;
+
+        if (!camMoved)
+        {
+            camLocalStart = cam.transform.localPosition;   // Kamera haengt am Spieler
+            camSizeStart = cam.orthographicSize;
+            camMoved = true;
+        }
+
+        Vector3 to = new Vector3(target.x, target.y, cam.transform.position.z);
+        float size = cameraZoom > 0f ? cameraZoom : camSizeStart;
+        if (camRoutine != null) StopCoroutine(camRoutine);
+        camRoutine = StartCoroutine(MoveCamera(to, size));
+    }
+
+    private void FocusPlayer()
+    {
+        if (!camMoved || cam == null) return;
+        if (camRoutine != null) StopCoroutine(camRoutine);
+        camRoutine = StartCoroutine(MoveCamera(PlayerCameraPos(), camSizeStart));
+    }
+
+    private Vector3 PlayerCameraPos()
+    {
+        Transform t = cam.transform;
+        return t.parent != null ? t.parent.TransformPoint(camLocalStart) : t.position;
+    }
+
+    private IEnumerator MoveCamera(Vector3 to, float size)
+    {
+        Vector3 from = cam.transform.position;
+        float sizeFrom = cam.orthographicSize;
+
+        for (float t = 0f; t < 1f; t += Time.deltaTime / Mathf.Max(0.01f, cameraMoveTime))
+        {
+            float e = Mathf.SmoothStep(0f, 1f, t);
+            cam.transform.position = Vector3.Lerp(from, to, e);
+            if (cam.orthographic) cam.orthographicSize = Mathf.Lerp(sizeFrom, size, e);
+            yield return null;
+        }
+
+        cam.transform.position = to;
+        if (cam.orthographic) cam.orthographicSize = size;
+        camRoutine = null;
+    }
+
+    private IEnumerator ReturnCamera()
+    {
+        if (camRoutine != null) StopCoroutine(camRoutine);
+        yield return MoveCamera(PlayerCameraPos(), camSizeStart);
+        RestoreCameraNow();
+    }
+
+    private void RestoreCameraNow()
+    {
+        if (!camMoved || cam == null) return;
+        cam.transform.localPosition = camLocalStart;
+        cam.orthographicSize = camSizeStart;
+        camMoved = false;
+    }
+
     private void OnDestroy()
     {
+        RestoreCameraNow();   // Szenenwechsel mitten in der Kamerafahrt
         if (callActive && MusicManager.Instance != null) MusicManager.Instance.SetDucked(false);
         // Falls die Szene mitten im Call gewechselt wird
         if (IsRunning)
