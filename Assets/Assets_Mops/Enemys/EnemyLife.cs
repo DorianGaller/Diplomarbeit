@@ -28,6 +28,9 @@ public class EnemyLife : MonoBehaviour
 
     public Action<int> OnDamaged;
 
+
+    [HideInInspector] public bool invulnerable;   // z.B. Spore-Pod im zugeklappten Zustand
+
     void Start()
     {
         currentHP = maxHP;
@@ -36,6 +39,8 @@ public class EnemyLife : MonoBehaviour
 
     public void TakeDamage(int damage)
     {
+                if (invulnerable) return;
+
         Debug.Log("Treffer! Schaden: " + damage);
         currentHP -= damage;
         currentHP = Mathf.Clamp(currentHP, 0, maxHP);

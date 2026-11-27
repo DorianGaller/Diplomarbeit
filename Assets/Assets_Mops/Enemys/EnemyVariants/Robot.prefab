@@ -170,6 +170,7 @@ MonoBehaviour:
   coinDropChance: 0.5
   minCoins: 1
   maxCoins: 5
+  invulnerable: 0
 --- !u!50 &7802382474366882230
 Rigidbody2D:
   serializedVersion: 5
@@ -282,6 +283,7 @@ MonoBehaviour:
   stateChangeDelay: 0.1
   shootClipName: Robot_Shooting
   shootAnimationSpeed: 2
+  attackClipName: Melee_Attack
 --- !u!1 &7690289282217472659
 GameObject:
   m_ObjectHideFlags: 0
@@ -449,7 +451,7 @@ Canvas:
   m_AdditionalShaderChannelsFlag: 0
   m_UpdateRectTransformForStandalone: 0
   m_SortingLayerID: 0
-  m_SortingOrder: 1
+  m_SortingOrder: 99
   m_TargetDisplay: 0
 --- !u!114 &4793678160116592432
 MonoBehaviour:

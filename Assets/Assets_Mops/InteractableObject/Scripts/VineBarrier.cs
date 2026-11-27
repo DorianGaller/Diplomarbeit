@@ -38,7 +38,7 @@ public class VineBarrier : MonoBehaviour
     [Header("Sound (optional)")]
     [SerializeField] private AudioClip cutSound;
     [SerializeField] private AudioClip clearedSound;
-    [Range(0f, 1f)] [SerializeField] private float volume = 0.8f;
+    [Range(0f, 1f)][SerializeField] private float volume = 0.8f;
 
     [Header("Wenn weg (optional)")]
     [Tooltip("Z.B. Ryan-Anruf, Kamerafahrt oder ein Tor oeffnen")]
@@ -118,7 +118,7 @@ public class VineBarrier : MonoBehaviour
         cuts++;
 
         EnemySound.Play(this, cutSound, volume);
-        if (leafParticles != null) leafParticles.Play();
+        if (leafParticles != null) leafParticles.Emit(30);
 
         if (cuts >= cutsNeeded)
         {
@@ -161,6 +161,7 @@ public class VineBarrier : MonoBehaviour
 
         EnemySound.Play(this, clearedSound, volume);
         onCleared?.Invoke();
+        if (leafParticles != null) leafParticles.Emit(50);
 
         Color[] start = new Color[renderers.Length];
         for (int i = 0; i < renderers.Length; i++)

@@ -212,7 +212,7 @@ Canvas:
   m_AdditionalShaderChannelsFlag: 0
   m_UpdateRectTransformForStandalone: 0
   m_SortingLayerID: 0
-  m_SortingOrder: 6
+  m_SortingOrder: 99
   m_TargetDisplay: 0
 --- !u!114 &6460809368497135009
 MonoBehaviour:
@@ -448,6 +448,7 @@ MonoBehaviour:
   coinDropChance: 0.564
   minCoins: 5
   maxCoins: 8
+  invulnerable: 0
 --- !u!114 &8412976185442739981
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -538,3 +539,4 @@ MonoBehaviour:
   stateChangeDelay: 0.1
   shootClipName: HackerRobotHacking
   shootAnimationSpeed: 1
+  attackClipName: Melee_Attack

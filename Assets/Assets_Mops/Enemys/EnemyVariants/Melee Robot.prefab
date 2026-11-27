@@ -12,6 +12,10 @@ PrefabInstance:
       propertyPath: m_Controller
       value: 
       objectReference: {fileID: 0}
+    - target: {fileID: 1950929898871602088, guid: 1897dfddc46967b49b47f31061039db5, type: 3}
+      propertyPath: m_SortingOrder
+      value: 9
+      objectReference: {fileID: 0}
     - target: {fileID: 5359680669108917281, guid: 1897dfddc46967b49b47f31061039db5, type: 3}
       propertyPath: maxHP
       value: 75
@@ -147,5 +151,7 @@ MonoBehaviour:
   attackRange: 2.5
   damage: 10
   attackInterval: 1
+  hitDelay: 0.33
+  hitRangeTolerance: 0.4
   attackSound: {fileID: 8300000, guid: 0b7739f00e7d7b846a5efa84e1f7febe, type: 3}
   attackVolume: 0.7
