@@ -32,6 +32,8 @@ public class EnemySpawn : MonoBehaviour
     [Header("Spawn Area")]
     public Vector3 spawnAreaSize = new Vector3(10, 0, 10);
 
+    
+
     [Header("Waves Settings")]
     public int maxWaves = 5;
     public bool endlessWaves = false;
