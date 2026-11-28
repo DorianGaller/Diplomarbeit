@@ -10,7 +10,7 @@ using System.Collections;
 [RequireComponent(typeof(Collider2D))]
 public class EnemyIntroRoom : MonoBehaviour
 {
-    public enum IntroKind { Melee, Dash, Robot, Hacker }
+    public enum IntroKind { Melee, Dash, Robot, Hacker, SporePod, PrunerDrone }
 
     [Header("Raum")]
     [SerializeField] private IntroKind kind = IntroKind.Melee;
@@ -61,8 +61,8 @@ public class EnemyIntroRoom : MonoBehaviour
         {
             // Hacker = eigener Anruf (klingelt + legt auf), unabhaengig vom Gespraech im 1. Stock
             bool standalone = kind == IntroKind.Hacker;
-            bool ring = standalone || kind == IntroKind.Melee || !callStarted;
-            bool hangUp = standalone || kind == IntroKind.Robot;
+            bool ring = standalone || kind == IntroKind.Melee || kind == IntroKind.SporePod || !callStarted;
+            bool hangUp = standalone || kind == IntroKind.Robot || kind == IntroKind.PrunerDrone;
             if (!standalone)
                 callStarted = !hangUp;
 
@@ -92,7 +92,14 @@ public class EnemyIntroRoom : MonoBehaviour
         // KI aus (laufen, dashen, schiessen, hacken ...), nur Leben + Animation bleiben
         foreach (MonoBehaviour mb in showcaseEnemy.GetComponents<MonoBehaviour>())
             if (!(mb is EnemyLife) && !(mb is EnemyAnimator))
+            {
+                mb.StopAllCoroutines();   // z.B. Schuss-Schleife vom SporePod, falls dessen Start() schon lief
                 mb.enabled = false;
+            }
+
+        // SporePod setzt sich zugeklappt unverwundbar -> Zielscheibe muss treffbar sein
+        EnemyLife life = showcaseEnemy.GetComponent<EnemyLife>();
+        if (life != null) life.invulnerable = false;
 
         // Waehrend der Erklaerung unverwundbar
         SetShowcaseHittable(false);
@@ -150,6 +157,29 @@ public class EnemyIntroRoom : MonoBehaviour
                     Ryan("Scrap this one, then deal with the rest. Ryan out.")
                 };
 
+            case IntroKind.SporePod:
+                return new[]
+                {
+                    Ryan("Choom, welcome to the garden's security wing. Don't let the flowers fool you."),
+                    You("Flowers I can handle."),
+                    RyanLook("See those pots? One of them isn't a plant. Spore-Pod."),
+                    Ryan("It sits there like decoration. Get close and it opens up and spits spores."),
+                    Ryan("The spores leave a poison cloud. Don't stand in it."),
+                    You("And when it's closed?"),
+                    RyanBack("Closed, it's armored. Bullets bounce off. Wait till it opens, then shoot."),
+                    Ryan("This one's offline. Free target. After that, trust no plant in here.")
+                };
+            case IntroKind.PrunerDrone:
+                return new[]
+                {
+                    RyanLook("Nice work. Next up: Pruner Drone. Gardening drone, corpo-modified."),
+                    You("A flying hedge trimmer?"),
+                    Ryan("Pretty much. It flies over hedges and walls. Cover won't save you."),
+                    RyanBack("It circles you, then the visor goes red and it dives straight in."),
+                    Ryan("Red visor means dash. Hit SPACE and let it fly past."),
+                    You("Dodge, then shoot it while it recovers."),
+                    Ryan("Preem. Scrap this one, then the rest. Ryan out.")
+                };
 
 
             default:
@@ -166,7 +196,7 @@ public class EnemyIntroRoom : MonoBehaviour
         }
     }
 
-        // Haengt die Aufnahmen der Reihe nach an Ryans Zeilen
+    // Haengt die Aufnahmen der Reihe nach an Ryans Zeilen
     private void AttachVoices(TutorialManager.CallLine[] part)
     {
         if (ryanVoice == null || ryanVoice.Length == 0) return;
@@ -185,6 +215,22 @@ public class EnemyIntroRoom : MonoBehaviour
 
     private static TutorialManager.CallLine Ryan(string text) =>
         new TutorialManager.CallLine { fromPlayer = false, text = text };
+
+    // Ryan-Zeile, bei der die Kamera zum Vorfuehr-Gegner faehrt
+    private TutorialManager.CallLine RyanLook(string text)
+    {
+        TutorialManager.CallLine line = Ryan(text);
+        if (showcaseEnemy != null) line.cameraFocus = showcaseEnemy.transform;
+        return line;
+    }
+
+    // Ryan-Zeile, bei der die Kamera zurueck zum Spieler faehrt
+    private static TutorialManager.CallLine RyanBack(string text)
+    {
+        TutorialManager.CallLine line = Ryan(text);
+        line.cameraBackToPlayer = true;
+        return line;
+    }
 
     private static TutorialManager.CallLine You(string text) =>
         new TutorialManager.CallLine { fromPlayer = true, text = text };

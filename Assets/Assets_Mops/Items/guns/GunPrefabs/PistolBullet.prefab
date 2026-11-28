@@ -82,7 +82,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 0
+  m_SortingOrder: 50
   m_MaskInteraction: 0
   m_Sprite: {fileID: 2873238196591567137, guid: cf6e785b56ee19e479fc5504f20c49da, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -108,6 +108,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GunshotEffect
   speed: 14
   damage: 30
+  maxTargets: 1
+  fromPlayer: 0
   lifeTime: 0.4
   fadeSpeed: 6
 --- !u!50 &-2671650316484091025
