@@ -133,3 +133,19 @@ MonoBehaviour:
     maxStackSize: 99
     weaponExpValue: 0
     weaponSO: {fileID: 0}
+  - itemName: Filter Mask
+    itemSprite: {fileID: 21300000, guid: 1c0aa5e268d2427eb06d1ad6a79b3cdf, type: 3}
+    itemDescription: A sealed respirator with twin bio-filters, salvaged from the
+      garden staff. Spores and toxic clouds can't get through.
+    itemType: 2
+    maxStackSize: 1
+    weaponExpValue: 0
+    weaponSO: {fileID: 0}
+  - itemName: Bio-Gel Implant
+    itemSprite: {fileID: 21300000, guid: 0cf82e929d69450291e0a277f3369841, type: 3}
+    itemDescription: "A capsule of living repair gel wired into your nervous system.
+      Out of combat it slowly patches you up \u2013 1 HP every 3 seconds."
+    itemType: 8
+    maxStackSize: 1
+    weaponExpValue: 0
+    weaponSO: {fileID: 0}

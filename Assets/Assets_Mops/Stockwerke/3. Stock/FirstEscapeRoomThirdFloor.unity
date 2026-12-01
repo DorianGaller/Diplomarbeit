@@ -9148,30 +9148,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: GardenerRobot
       objectReference: {fileID: 0}
-    - target: {fileID: 5758806031167754690, guid: cc8abce422cbe774ba76348e9b99d611, type: 3}
-      propertyPath: damage
-      value: 10
-      objectReference: {fileID: 0}
-    - target: {fileID: 5758806031167754690, guid: cc8abce422cbe774ba76348e9b99d611, type: 3}
-      propertyPath: attackRange
-      value: 2.6
-      objectReference: {fileID: 0}
-    - target: {fileID: 6220909209284103631, guid: cc8abce422cbe774ba76348e9b99d611, type: 3}
-      propertyPath: moveSpeed
-      value: 3.5
-      objectReference: {fileID: 0}
-    - target: {fileID: 6220909209284103631, guid: cc8abce422cbe774ba76348e9b99d611, type: 3}
-      propertyPath: stopDistanceFromPlayer
-      value: 2.4
-      objectReference: {fileID: 0}
-    - target: {fileID: 6572652105515922785, guid: cc8abce422cbe774ba76348e9b99d611, type: 3}
-      propertyPath: patrolSpeed
-      value: 2.2
-      objectReference: {fileID: 0}
-    - target: {fileID: 6572652105515922785, guid: cc8abce422cbe774ba76348e9b99d611, type: 3}
-      propertyPath: detectionAngle
-      value: 270
-      objectReference: {fileID: 0}
     - target: {fileID: 6572652105515922785, guid: cc8abce422cbe774ba76348e9b99d611, type: 3}
       propertyPath: 'waypoints.Array.data[0]'
       value: 

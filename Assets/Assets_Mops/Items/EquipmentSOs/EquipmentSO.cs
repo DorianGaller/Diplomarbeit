@@ -13,6 +13,15 @@ public class EquipmentSO : ScriptableObject
     [Tooltip("1 = keine Wirkung, 0.5 = Hack dauert halb so lang, 0 = immun (z.B. Firewall-Modul)")]
     [Range(0f, 1f)] public float hackDurationMultiplier = 1f;
 
+
+    [Header("Sky Garden (Stock 3)")]
+    [Tooltip("Sporen- und Giftwolken machen keinen Schaden (z.B. Filtermaske)")]
+    public bool poisonImmune;
+    [Tooltip("Heilt so viele HP pro Tick, nur ausserhalb vom Kampf. 0 = aus (z.B. Bio-Gel-Implantat)")]
+    public int regenAmount;
+    [Tooltip("Sekunden zwischen zwei Heil-Ticks")]
+    [Min(0.1f)] public float regenInterval = 3f;
+
     [SerializeField]
     private Sprite itemSprite;
 
@@ -35,6 +44,9 @@ public class EquipmentSO : ScriptableObject
         if (hackDurationMultiplier < 1f)
             SetHackProtection(hackDurationMultiplier);
 
+
+        ApplyGearEffects(true);
+
         playerStats.UpdateEquipmentStats();
     }
 
@@ -49,8 +61,29 @@ public class EquipmentSO : ScriptableObject
         if (hackDurationMultiplier < 1f)
             SetHackProtection(1f);
 
+        ApplyGearEffects(false);
+
         playerStats.UpdateEquipmentStats();
     }
+
+    // Filtermaske / Bio-Gel-Implantat an- bzw. ausschalten
+    private void ApplyGearEffects(bool equip)
+    {
+        if (!poisonImmune && regenAmount <= 0) return;
+
+        PlayerGearEffects gear = PlayerGearEffects.Get();
+        if (gear == null) return;
+
+        if (poisonImmune)
+            gear.poisonImmune = equip;
+
+        if (regenAmount > 0)
+        {
+            gear.regenAmount = equip ? regenAmount : 0;
+            gear.regenInterval = regenInterval;
+        }
+    }
+
 
     private static void SetHackProtection(float multiplier)
     {

@@ -2345,7 +2345,7 @@ MonoBehaviour:
   cameraPanTarget: {fileID: 1586454038}
   clearedSound: {fileID: 0}
   clearedVolume: 0.8
-  hudRoot: {fileID: 0}
+  hudRoot: {fileID: 1086600013}
 --- !u!4 &134947394
 Transform:
   m_ObjectHideFlags: 0
@@ -2511,6 +2511,8 @@ GameObject:
   - component: {fileID: 166823482}
   - component: {fileID: 166823481}
   - component: {fileID: 166823480}
+  - component: {fileID: 166823484}
+  - component: {fileID: 166823483}
   m_Layer: 0
   m_Name: PlayerSpawnerFight
   m_TagString: Untagged
@@ -2558,6 +2560,56 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &166823483
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 166823479}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 727b803a9e555ea4c99f74234010b99e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FightRoomTrigger
+  enemySpawn: {fileID: 171219195}
+  roomModifierManager: {fileID: 0}
+--- !u!58 &166823484
+CircleCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 166823479}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 1
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 0}
+  m_Radius: 0.5
 --- !u!1 &171219193
 GameObject:
   m_ObjectHideFlags: 0
@@ -2614,10 +2666,10 @@ MonoBehaviour:
       count: 1
     - enemyPrefab: {fileID: 3502307798667565941, guid: 40956fd26092f0e49bd05a201a3244f3, type: 3}
       count: 2
-    - enemyPrefab: {fileID: 3777529168413993086, guid: cc8abce422cbe774ba76348e9b99d611, type: 3}
+    - enemyPrefab: {fileID: 5414339198786560200, guid: 79245132feae240f79ad729addaa670c, type: 3}
       count: 2
   - enemyCounts:
-    - enemyPrefab: {fileID: 3777529168413993086, guid: cc8abce422cbe774ba76348e9b99d611, type: 3}
+    - enemyPrefab: {fileID: 5414339198786560200, guid: 79245132feae240f79ad729addaa670c, type: 3}
       count: 1
     - enemyPrefab: {fileID: 3219418385187457444, guid: c3c45d772902645d5a10fd77629cb118, type: 3}
       count: 1
@@ -2649,7 +2701,7 @@ MonoBehaviour:
       count: 3
     - enemyPrefab: {fileID: 5759726149640862409, guid: 5b620c06cfe553c4c9d89b38b50ae165, type: 3}
       count: 1
-    - enemyPrefab: {fileID: 3777529168413993086, guid: cc8abce422cbe774ba76348e9b99d611, type: 3}
+    - enemyPrefab: {fileID: 5414339198786560200, guid: 79245132feae240f79ad729addaa670c, type: 3}
       count: 2
     - enemyPrefab: {fileID: 3502307798667565941, guid: 40956fd26092f0e49bd05a201a3244f3, type: 3}
       count: 2
@@ -3554,7 +3606,7 @@ BoxCollider2D:
   m_CallbackLayers:
     serializedVersion: 2
     m_Bits: 4294967295
-  m_IsTrigger: 0
+  m_IsTrigger: 1
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
@@ -11845,7 +11897,7 @@ BoxCollider2D:
   m_CallbackLayers:
     serializedVersion: 2
     m_Bits: 4294967295
-  m_IsTrigger: 0
+  m_IsTrigger: 1
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
@@ -12054,6 +12106,7 @@ GameObject:
   - component: {fileID: 1921205194}
   - component: {fileID: 1921205196}
   - component: {fileID: 1921205195}
+  - component: {fileID: 1921205197}
   m_Layer: 0
   m_Name: DoorClosedFight
   m_TagString: Untagged
@@ -12208,6 +12261,44 @@ Tilemap:
     e31: 0
     e32: 0
     e33: 1
+--- !u!19719996 &1921205197
+TilemapCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1921205193}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 0
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 0}
+  m_MaximumTileChangeCount: 1000
+  m_ExtrusionFactor: 0
+  m_UseDelaunayMesh: 0
 --- !u!1 &1982027929
 GameObject:
   m_ObjectHideFlags: 0
@@ -12607,14 +12698,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 53bba941afafd1d438b18e577d3d9ccc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TouchSceneTransition
-  targetSceneName: EscapeScene
-  targetSpawnID: 
+  targetSceneName: FirstRessourcenRoomThirdFloor
+  targetSpawnID: 1
   requiredItemName: 
   mainHandSlot: {fileID: 0}
   isFloorEntrance: 0
   floorID: 
   unlockFloorOnEnter: 
-  closeRoomOnExit: {fileID: 0}
+  closeRoomOnExit: {fileID: 171219195}
 --- !u!61 &2059062846
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -12645,7 +12736,7 @@ BoxCollider2D:
   m_CallbackLayers:
     serializedVersion: 2
     m_Bits: 4294967295
-  m_IsTrigger: 0
+  m_IsTrigger: 1
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
@@ -13189,7 +13280,7 @@ MonoBehaviour:
   cameraPanTarget: {fileID: 643688603}
   clearedSound: {fileID: 0}
   clearedVolume: 0.8
-  hudRoot: {fileID: 0}
+  hudRoot: {fileID: 1086600013}
 --- !u!4 &2141164758
 Transform:
   m_ObjectHideFlags: 0

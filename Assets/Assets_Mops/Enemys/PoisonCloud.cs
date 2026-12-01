@@ -66,7 +66,7 @@ public class PoisonCloud : MonoBehaviour
             sr.color = c;
         }
 
-        if (inside != null && !PlayerImmune)
+        if (inside != null && !PlayerImmune && !PlayerGearEffects.IsPoisonImmune(inside))
         {
             tick += Time.deltaTime;
             if (tick >= tickInterval)
