@@ -11,6 +11,22 @@ public class Intro : MonoBehaviour
     [Header("Text")]
     [SerializeField] private TMP_Text introText;
     [SerializeField] private TMP_Text easterEggText;
+    [Header("Letter Sound")]
+    [SerializeField] private bool enableLetterSound = true;
+    [SerializeField] private AudioClip letterSound;
+    [SerializeField, Range(0f, 1f)] private float letterSoundVolume = 0.8f;
+    [SerializeField, Range(0.5f, 1.5f)] private float letterMinimumPitch = 0.97f;
+    [SerializeField, Range(0.5f, 1.5f)] private float letterMaximumPitch = 1.03f;
+
+    [Header("Word Sound")]
+    [SerializeField] private bool enableWordSound = true;
+    [SerializeField] private AudioClip wordSound;
+    [SerializeField, Range(0f, 1f)] private float wordSoundVolume = 0.8f;
+    [SerializeField, Range(0.5f, 1.5f)] private float wordMinimumPitch = 0.97f;
+    [SerializeField, Range(0.5f, 1.5f)] private float wordMaximumPitch = 1.03f;
+
+    [Header("Sound Pitch")]
+    [SerializeField] private bool enableRandomPitchVariation = true;
     private static readonly string[] EasterEggPhrases =
     {
         "Pack you Rock Star Games!",
@@ -67,10 +83,14 @@ public class Intro : MonoBehaviour
 
     private bool sceneLoading;
     private float easterEggTiltDirection;
+    private AudioSource typewriterAudioSource;
+    private float lastLetterPitch = 1f;
+    private float lastWordPitch = 1f;
 
     private void Start()
     {
         FindCanvasImages();
+        SetupTypewriterAudioSource();
         easterEggTiltDirection = Random.value < 0.5f ? -1f : 1f;
         PrepareDisplay();
         PrepareBackground();
@@ -153,9 +173,18 @@ public class Intro : MonoBehaviour
         introText.alignment = TextAlignmentOptions.Center;
         SetTextAlpha(0f);
         float elapsed = 0f;
-        foreach (char character in text)
+        for (int index = 0; index < text.Length; index++)
         {
+            char character = text[index];
             introText.text += character;
+            if (char.IsLetterOrDigit(character))
+            {
+                PlayLetterSound();
+            }
+            if (IsWordEnd(text, index))
+            {
+                PlayWordSound();
+            }
             elapsed += characterDelay;
             SetTextAlpha(Mathf.Clamp01(elapsed / textFadeDuration));
             yield return WaitForDuration(character == '.' ? dotDelay : characterDelay);
@@ -307,6 +336,99 @@ public class Intro : MonoBehaviour
 
         float tilt = Mathf.Sin(Time.time * easterEggTiltSpeed) * easterEggTiltAngle * easterEggTiltDirection;
         easterEggText.rectTransform.localRotation = Quaternion.Euler(0f, 0f, tilt);
+    }
+
+    private void SetupTypewriterAudioSource()
+    {
+        if (typewriterAudioSource != null ||
+            (!enableLetterSound || letterSound == null) &&
+            (!enableWordSound || wordSound == null))
+        {
+            return;
+        }
+
+        GameObject audioObject = new GameObject("Intro Typewriter Audio Source");
+        audioObject.transform.SetParent(transform, false);
+        typewriterAudioSource = audioObject.AddComponent<AudioSource>();
+        typewriterAudioSource.playOnAwake = false;
+        typewriterAudioSource.spatialBlend = 0f;
+        typewriterAudioSource.loop = false;
+    }
+
+    private void PlayLetterSound()
+    {
+        if (enableLetterSound && letterSound != null)
+        {
+            PlayTypewriterSound(letterSound, letterSoundVolume, letterMinimumPitch, letterMaximumPitch, ref lastLetterPitch);
+        }
+    }
+
+    private void PlayWordSound()
+    {
+        if (enableWordSound && wordSound != null)
+        {
+            PlayTypewriterSound(wordSound, wordSoundVolume, wordMinimumPitch, wordMaximumPitch, ref lastWordPitch);
+        }
+    }
+
+    private void PlayTypewriterSound(AudioClip clip, float volume, float minimumPitch, float maximumPitch, ref float lastPitch)
+    {
+        if (typewriterAudioSource == null)
+        {
+            SetupTypewriterAudioSource();
+        }
+        if (typewriterAudioSource == null)
+        {
+            return;
+        }
+
+        typewriterAudioSource.pitch = 1f;
+        if (enableRandomPitchVariation)
+        {
+            float minimum = Mathf.Min(minimumPitch, maximumPitch);
+            float maximum = Mathf.Max(minimumPitch, maximumPitch);
+            float pitch = UnityEngine.Random.Range(minimum, maximum);
+            if (maximum - minimum > 0.001f && Mathf.Approximately(pitch, lastPitch))
+                pitch = pitch < (minimum + maximum) * 0.5f ? maximum : minimum;
+            typewriterAudioSource.pitch = pitch;
+            lastPitch = pitch;
+        }
+
+        typewriterAudioSource.PlayOneShot(clip, Mathf.Clamp01(volume));
+    }
+
+    private static bool IsWordEnd(string text, int characterIndex)
+    {
+        char character = text[characterIndex];
+        if (!char.IsLetterOrDigit(character))
+        {
+            return false;
+        }
+
+        int nextIndex = characterIndex + 1;
+        if (nextIndex >= text.Length)
+        {
+            return true;
+        }
+
+        char nextCharacter = text[nextIndex];
+        if (char.IsLetterOrDigit(nextCharacter))
+        {
+            return false;
+        }
+        if (IsWordJoiner(nextCharacter) && nextIndex + 1 < text.Length &&
+            char.IsLetterOrDigit(text[nextIndex + 1]))
+        {
+            return false;
+        }
+
+        return true;
+    }
+
+    private static bool IsWordJoiner(char character)
+    {
+        return character == '\'' || character == '\u2019' ||
+               character == '-' || character == '\u2013' || character == '\u2014';
     }
 
     private System.Collections.IEnumerator ShowHelperTexts()
@@ -549,17 +671,10 @@ public class Intro : MonoBehaviour
 
     private void SetTextAlpha(float alpha)
     {
-        if (introText == null)
-        {
-            return;
-        }
-
-        Color color = introText.color;
-        color.a = alpha;
-        introText.color = color;
+        SetTextAlpha(introText, alpha);
     }
 
-    private static void SetTextAlpha(TMP_Text text, float alpha)
+    private void SetTextAlpha(TMP_Text text, float alpha)
     {
         if (text == null)
         {
@@ -569,6 +684,7 @@ public class Intro : MonoBehaviour
         Color color = text.color;
         color.a = alpha;
         text.color = color;
+
     }
 
     private void PrepareBackground()
