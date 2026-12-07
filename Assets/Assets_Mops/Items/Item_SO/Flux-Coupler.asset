@@ -12,10 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 21c716abea2032541a8bd9e1bcd6e520, type: 3}
   m_Name: Flux-Coupler
   m_EditorClassIdentifier: Assembly-CSharp::ItemSO
-  itemName: Flux Crystal
-  itemSprite: {fileID: 931196209055554088, guid: 5e3151a394bd3451e889ae0010022056, type: 3}
-  itemDescription: Grown in the facility's cooling tanks, this crystal stores flux
-    energy in its lattice. Handle with insulated gloves.
+  itemName: Flux Coupler
+  itemSprite: {fileID: -9035741901633344929, guid: 5e3151a394bd3451e889ae0010022056, type: 3}
+  itemDescription: A heavy connector that links flux components without losing charge.
+    Small part, big difference.
   statToChange: 0
   amountToChangeStat: 0
   attributeToChange: 0

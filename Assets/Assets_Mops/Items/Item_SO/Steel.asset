@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Steel
   m_EditorClassIdentifier: Assembly-CSharp::ItemSO
   itemName: Steel
-  itemSprite: {fileID: 6298086538089013102, guid: 3c4a03a27e31f42248776a8e6bcc924d, type: 3}
+  itemSprite: {fileID: 2492618318665028945, guid: 5e3151a394bd3451e889ae0010022056, type: 3}
   itemDescription: "Standard-grade steel from the facility\u2019s supply depots.
     Not glamorous, but every good weapon starts with it."
   statToChange: 0
