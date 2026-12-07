@@ -19,6 +19,10 @@ public class EnemyPatrol : MonoBehaviour
     [Tooltip("Wie lange der Spieler unentdeckt bleiben muss, bevor zur Patrouille zurückgekehrt wird")]
     public float loseSightTime = 3f;
 
+    [Header("Gras-Versteck")]
+    [Tooltip("Steht der Spieler im hohen Gras, sieht ihn der Gegner erst ab diesem Abstand (0 = gar nicht)")]
+    public float grassSpotDistance = 1f;
+
     [Header("References")]
     [Tooltip("Wird deaktiviert, solange patrolliert wird, und aktiviert sobald der Spieler entdeckt ist")]
     public EnemyChase enemyChase;
@@ -37,12 +41,16 @@ public class EnemyPatrol : MonoBehaviour
     private bool isWaiting = false;
     public bool isAlerted = false;
     private float loseSightTimer = 0f;
+    private Collider2D playerCollider;
 
     void Start()
     {
         GameObject playerObj = GameObject.FindGameObjectWithTag("Player");
         if (playerObj != null)
+        {
             player = playerObj.transform;
+            playerCollider = playerObj.GetComponent<Collider2D>();
+        }
 
         if (enemyChase == null)
             enemyChase = GetComponent<EnemyChase>();
@@ -163,6 +171,9 @@ public class EnemyPatrol : MonoBehaviour
 
         if (distance > detectionRadius) return false;
 
+        // Spieler steckt im hohen Gras -> versteckt (ausser er steht direkt daneben)
+        if (distance > grassSpotDistance && PlayerInGrass()) return false;
+
         if (detectionAngle < 360f)
         {
             Vector2 facing = transform.localScale.x < 0 ? Vector2.left : Vector2.right;
@@ -170,10 +181,21 @@ public class EnemyPatrol : MonoBehaviour
             if (angleToPlayer > detectionAngle / 2f) return false;
         }
 
-        RaycastHit2D hit = Physics2D.Raycast(transform.position, toPlayer.normalized, distance, obstacleLayer);
-        if (hit.collider != null) return false;   // Sichtlinie durch Rack/Wand blockiert
+        // Sichtlinie: nur echte Waende/Racks blockieren, Trigger (z.B. Gras) nicht
+        foreach (RaycastHit2D hit in Physics2D.RaycastAll(transform.position, toPlayer.normalized, distance, obstacleLayer))
+            if (!hit.collider.isTrigger) return false;
 
         return true;
+    }
+
+    // True, wenn der Collider des Spielers ein Gras-Feld (Objekt mit GrassHide) beruehrt
+    bool PlayerInGrass()
+    {
+        if (playerCollider == null) return false;
+        Bounds b = playerCollider.bounds;
+        foreach (Collider2D col in Physics2D.OverlapBoxAll(b.center, b.size, 0f))
+            if (col.GetComponent<GrassHide>() != null) return true;
+        return false;
     }
 
     void FaceDirection(Vector3 dir)

@@ -31,6 +31,13 @@ public class EnemySpawn : MonoBehaviour
 
     [Header("Spawn Area")]
     public Vector3 spawnAreaSize = new Vector3(10, 0, 10);
+    
+
+    [Header("Abstand zu Hitboxen")]
+    [Tooltip("Gegner spawnen nicht in/an Collidern auf diesen Layern. Nothing = automatisch Layer 'Tilemap'")]
+    public LayerMask spawnBlockLayer;
+    [Tooltip("Zusaetzlicher Abstand rund um die Hitbox des Gegners (Einheiten)")]
+    public float spawnClearance = 0.5f;
 
     [Header("Waves Settings")]
     public int maxWaves = 5;
@@ -219,7 +226,7 @@ public class EnemySpawn : MonoBehaviour
     {
         if (prefab == null) return;
 
-        Vector3 pos = GetValidSpawnPosition();   // NEU
+        Vector3 pos = GetValidSpawnPosition(prefab);   // Abstand zu Waenden/Deko
 
         GameObject enemy = Instantiate(prefab, pos, Quaternion.identity);
 
@@ -230,26 +237,70 @@ public class EnemySpawn : MonoBehaviour
         OnEnemySpawned?.Invoke(enemy);
     }
 
-    Vector3 GetValidSpawnPosition()   // NEU
+        Vector3 GetValidSpawnPosition(GameObject prefab)
     {
-        Vector3 pos = transform.position;
-        int attempts = 0;
-        const int maxAttempts = 20;
+        int mask = spawnBlockLayer.value != 0 ? spawnBlockLayer.value : LayerMask.GetMask("Tilemap");
 
-        do
+        GetSpawnBox(prefab, out Vector2 boxOffset, out Vector2 boxSize);
+        boxSize += Vector2.one * (spawnClearance * 2f);
+
+        // Durchgang 1: frei UND weit genug vom Spieler. Durchgang 2 (Notfall): nur frei.
+        for (int pass = 0; pass < 2; pass++)
         {
-            pos = transform.position + new Vector3(
-                Random.Range(-spawnAreaSize.x / 2, spawnAreaSize.x / 2),
-                Random.Range(-spawnAreaSize.y / 2, spawnAreaSize.y / 2),
-                0
-            );
-            attempts++;
-        }
-        while (playerMovement != null
-               && Vector3.Distance(pos, playerMovement.transform.position) < minDistanceFromPlayer
-               && attempts < maxAttempts);
+            for (int attempt = 0; attempt < 30; attempt++)
+            {
+                Vector3 pos = transform.position + new Vector3(
+                    Random.Range(-spawnAreaSize.x / 2, spawnAreaSize.x / 2),
+                    Random.Range(-spawnAreaSize.y / 2, spawnAreaSize.y / 2),
+                    0
+                );
 
-        return pos;
+                if (pass == 0 && playerMovement != null
+                    && Vector3.Distance(pos, playerMovement.transform.position) < minDistanceFromPlayer)
+                    continue;
+
+                if (IsAreaFree((Vector2)pos + boxOffset, boxSize, mask))
+                    return pos;
+            }
+        }
+
+        Debug.LogWarning(name + ": Kein freier Spawnplatz gefunden (Spawn Area zu klein oder voller Hindernisse?)", this);
+        return transform.position;
+    }
+
+    // Trigger (z.B. hohes Gras) zaehlen nicht als Hindernis, nur echte Hitboxen
+    bool IsAreaFree(Vector2 center, Vector2 size, int mask)
+    {
+        foreach (Collider2D col in Physics2D.OverlapBoxAll(center, size, 0f, mask))
+            if (!col.isTrigger) return false;
+        return true;
+    }
+
+    // Groesse der Gegner-Hitbox aus dem Prefab (ist noch nicht in der Szene, daher ueber die Collider-Werte)
+    void GetSpawnBox(GameObject prefab, out Vector2 offset, out Vector2 size)
+    {
+        offset = Vector2.zero;
+        size = Vector2.one;
+        if (prefab == null) return;
+
+        Vector3 s = prefab.transform.localScale;
+        Vector2 scale = new Vector2(Mathf.Abs(s.x), Mathf.Abs(s.y));
+
+        BoxCollider2D box = prefab.GetComponent<BoxCollider2D>();
+        if (box != null)
+        {
+            offset = Vector2.Scale(box.offset, scale);
+            size = Vector2.Scale(box.size, scale);
+            return;
+        }
+
+        CircleCollider2D circle = prefab.GetComponent<CircleCollider2D>();
+        if (circle != null)
+        {
+            offset = Vector2.Scale(circle.offset, scale);
+            float d = circle.radius * 2f * Mathf.Max(scale.x, scale.y);
+            size = new Vector2(d, d);
+        }
     }
 
     void EnemyDied()
