@@ -62,7 +62,7 @@ MonoBehaviour:
     weaponExpValue: 0
     weaponSO: {fileID: 0}
   - itemName: Steel
-    itemSprite: {fileID: 6298086538089013102, guid: 3c4a03a27e31f42248776a8e6bcc924d, type: 3}
+    itemSprite: {fileID: 2492618318665028945, guid: 5e3151a394bd3451e889ae0010022056, type: 3}
     itemDescription: "Standard-grade steel from the facility\u2019s supply depots.
       Not glamorous, but every good weapon starts with it."
     itemType: 10
@@ -133,6 +133,124 @@ MonoBehaviour:
     maxStackSize: 99
     weaponExpValue: 0
     weaponSO: {fileID: 0}
+  - itemName: Flux Alloy
+    itemSprite: {fileID: 3146353359148615316, guid: 5e3151a394bd3451e889ae0010022056, type: 3}
+    itemDescription: A dense plate of flux-infused metal. Light enough to carry,
+      tough enough to build with.
+    itemType: 10
+    maxStackSize: 99
+    weaponExpValue: 0
+    weaponSO: {fileID: 0}
+  - itemName: Flux Conduit
+    itemSprite: {fileID: -3911566006622983039, guid: 5e3151a394bd3451e889ae0010022056, type: 3}
+    itemDescription: A sealed tube that channels flux energy from one system to the
+      next. Cracks in the casing mean trouble.
+    itemType: 10
+    maxStackSize: 99
+    weaponExpValue: 0
+    weaponSO: {fileID: 0}
+  - itemName: Nexus Core
+    itemSprite: {fileID: 7178132765690364420, guid: 5e3151a394bd3451e889ae0010022056, type: 3}
+    itemDescription: Five nexus cells fused into one unstable cluster. Far stronger
+      than flux, and far less forgiving.
+    itemType: 10
+    maxStackSize: 99
+    weaponExpValue: 0
+    weaponSO: {fileID: 0}
+  - itemName: Nexus Crystal
+    itemSprite: {fileID: 5027463099356637901, guid: 5e3151a394bd3451e889ae0010022056, type: 3}
+    itemDescription: A rare crystal that pulses with raw nexus energy. Usually found
+      where the facility's experiments went wrong.
+    itemType: 10
+    maxStackSize: 99
+    weaponExpValue: 0
+    weaponSO: {fileID: 0}
+  - itemName: Nexus Coupler
+    itemSprite: {fileID: -1818677588271007397, guid: 5e3151a394bd3451e889ae0010022056, type: 3}
+    itemDescription: A reinforced coupler built for nexus-level loads. A flux part
+      would melt under the same stress.
+    itemType: 10
+    maxStackSize: 99
+    weaponExpValue: 0
+    weaponSO: {fileID: 0}
+  - itemName: Nexus Alloy
+    itemSprite: {fileID: 4233857553448390235, guid: 5e3151a394bd3451e889ae0010022056, type: 3}
+    itemDescription: Metal saturated with nexus energy until it refuses to bend.
+      Top-tier material for anyone who can get their hands on it.
+    itemType: 10
+    maxStackSize: 99
+    weaponExpValue: 0
+    weaponSO: {fileID: 0}
+  - itemName: Nexus Conduit
+    itemSprite: {fileID: -5526208625172787929, guid: 5e3151a394bd3451e889ae0010022056, type: 3}
+    itemDescription: Carries nexus energy at loads that would burn through a normal
+      line. The faint magenta glow never fully fades.
+    itemType: 10
+    maxStackSize: 99
+    weaponExpValue: 0
+    weaponSO: {fileID: 0}
+  - itemName: Energy Core
+    itemSprite: {fileID: -4141591772751378800, guid: 5e3151a394bd3451e889ae0010022056, type: 3}
+    itemDescription: A polished chrome core with four perfectly balanced energy cells.
+      Rarely found outside the facility's high-security labs.
+    itemType: 10
+    maxStackSize: 99
+    weaponExpValue: 0
+    weaponSO: {fileID: 0}
+  - itemName: Copper
+    itemSprite: {fileID: 6411636661211983527, guid: 5e3151a394bd3451e889ae0010022056, type: 3}
+    itemDescription: Conductive copper cast into a standard bar. Nothing carries
+      current quite as cheaply.
+    itemType: 10
+    maxStackSize: 99
+    weaponExpValue: 0
+    weaponSO: {fileID: 0}
+  - itemName: Titanium
+    itemSprite: {fileID: -2014103170262957532, guid: 5e3151a394bd3451e889ae0010022056, type: 3}
+    itemDescription: A dark, ultra-light titanium bar. Stronger than steel at half
+      the weight.
+    itemType: 10
+    maxStackSize: 99
+    weaponExpValue: 0
+    weaponSO: {fileID: 0}
+  - itemName: Brass
+    itemSprite: {fileID: 9089381442028744276, guid: 5e3151a394bd3451e889ae0010022056, type: 3}
+    itemDescription: Polished brass that is easy to shape and resists corrosion.
+      Mostly used for fittings and small mechanical parts.
+    itemType: 10
+    maxStackSize: 99
+    weaponExpValue: 0
+    weaponSO: {fileID: 0}
+  - itemName: Circuit
+    itemSprite: {fileID: -3818779571051817828, guid: 5e3151a394bd3451e889ae0010022056, type: 3}
+    itemDescription: A basic circuit board pulled from old facility hardware. It
+      still works, as long as nobody asks how.
+    itemType: 10
+    maxStackSize: 99
+    weaponExpValue: 0
+    weaponSO: {fileID: 0}
+  - itemName: Overdrive Circuit
+    itemSprite: {fileID: 5329912452775561215, guid: 5e3151a394bd3451e889ae0010022056, type: 3}
+    itemDescription: A circuit board tuned well past its safety limits. Faster than
+      any standard board, but it runs dangerously hot.
+    itemType: 10
+    maxStackSize: 99
+    weaponExpValue: 0
+    weaponSO: {fileID: 0}
+  - itemName: Power Coil
+    itemSprite: {fileID: -5625369459770677945, guid: 5e3151a394bd3451e889ae0010022056, type: 3}
+    itemDescription: A spool of copper winding that stores and steadies electrical
+      current. Found in nearly every generator on site.
+    itemType: 10
+    maxStackSize: 99
+    weaponExpValue: 0
+    weaponSO: {fileID: 0}
+  - itemName: Data Module
+    itemSprite: {fileID: 8967198250652229127, guid: 5e3151a394bd3451e889ae0010022056, type: 3}
+    itemDescription: A sealed storage module with its status lights still blinking.
+      Whatever is on it, someone wanted it kept safe.
+    itemType: 10
+    maxStackSize: 99
   - itemName: Filter Mask
     itemSprite: {fileID: 21300000, guid: 1c0aa5e268d2427eb06d1ad6a79b3cdf, type: 3}
     itemDescription: A sealed respirator with twin bio-filters, salvaged from the

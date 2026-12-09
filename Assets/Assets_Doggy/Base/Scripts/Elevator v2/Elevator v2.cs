@@ -63,6 +63,13 @@ public class Elevatorv2 : MonoBehaviour
     [SerializeField, Range(0.5f, 0.98f)] private float buttonPressScale = 0.88f;
     [SerializeField, Min(0.01f)] private float buttonPressDuration = 0.16f;
 
+    [Header("UI Button Audio")]
+    [SerializeField] private AudioClip clickSound;
+    [SerializeField, Min(0.01f)] private float minimumPitch = 0.95f;
+    [SerializeField, Min(0.01f)] private float maximumPitch = 1.05f;
+    [SerializeField, Range(0f, 1f)] private float clickVolume = 0.8f;
+    [SerializeField] private bool enablePitchVariation = true;
+
     [Header("Information View")]
     [SerializeField] private GameObject frontPanelObject;
     [SerializeField] private GameObject backPanelObject;
@@ -70,7 +77,6 @@ public class Elevatorv2 : MonoBehaviour
     [SerializeField] private RectTransform informationPanel;
     [SerializeField] private TMP_Text informationText;
     [SerializeField] private Vector2 mainPanelSlideOffset = new Vector2(-450f, 0f);
-    [SerializeField] private Vector2 informationPanelStartOffset = new Vector2(900f, 0f);
     [SerializeField] private Vector2 frontPanelSlideOffset = new Vector2(-450f, 0f);
     [SerializeField] private Vector2 backPanelSlideOffset = new Vector2(450f, 0f);
     [Tooltip("Normalized position of the printed Zurueck button on the back panel sprite.")]
@@ -85,8 +91,10 @@ public class Elevatorv2 : MonoBehaviour
     private readonly List<Transform> spriteCanvasContent = new List<Transform>();
     private readonly List<Vector3> spriteContentOpenPositions = new List<Vector3>();
     private readonly List<bool> informationButtonInteractability = new List<bool>();
+    private readonly List<ColorBlock> informationButtonColors = new List<ColorBlock>();
     private readonly Dictionary<Button, Coroutine> buttonPressRoutines = new Dictionary<Button, Coroutine>();
-    private readonly HashSet<Button> pressAnimatedButtons = new HashSet<Button>();
+    private readonly HashSet<Button> feedbackButtons = new HashSet<Button>();
+    private readonly List<AudioSource> clickAudioSourcePool = new List<AudioSource>();
 
     private Transform player;
     private ElevatorInteractable sceneLoader;
@@ -95,6 +103,9 @@ public class Elevatorv2 : MonoBehaviour
     private Image backPanelImage;
     private RectTransform slideBackButtonRect;
     private CanvasGroup slideBackButtonGroup;
+    private CanvasGroup frontPanelGroup;
+    private CanvasGroup backPanelGroup;
+    private CanvasGroup informationPanelGroup;
     private CanvasGroup elevatorCanvasGroup;
     private CanvasGroup interactionCanvasGroup;
     private Vector2 contentOffset;
@@ -105,10 +116,12 @@ public class Elevatorv2 : MonoBehaviour
     private Coroutine transitionRoutine;
     private Coroutine panelRoutine;
     private Coroutine promptFadeRoutine;
+    private bool panelTransitionInProgress;
     private bool playerInRange;
     private bool isOpen;
     private bool isClosing;
     private bool informationViewOpen;
+    private int activeInformationEntryIndex = -1;
     private bool cursorStateSaved;
     private bool elevatorSortingRaised;
     private int elevatorOriginalSortingOrder;
@@ -119,6 +132,7 @@ public class Elevatorv2 : MonoBehaviour
     private bool movementLookupWarningLogged;
     private bool controlsLocked;
     private float currentContentOffset = 1f;
+    private static readonly Color InformationButtonGrey = new Color(0.55f, 0.55f, 0.55f, 1f);
 
     private void Awake()
     {
@@ -146,7 +160,6 @@ public class Elevatorv2 : MonoBehaviour
         if (informationPanel != null)
         {
             informationPanelOpenPosition = informationPanel.anchoredPosition;
-            informationPanel.anchoredPosition = informationPanelOpenPosition + informationPanelStartOffset;
         }
 
         ApplyPanelImageOrder();
@@ -155,6 +168,7 @@ public class Elevatorv2 : MonoBehaviour
         if (backPanelImage != null)
             backPanelOpenPosition = backPanelImage.rectTransform.anchoredPosition;
         SetupSlideBackButton();
+        SetupPanelCanvasGroups();
 
         for (int i = 0; i < elevatorCanvas.transform.childCount; i++)
         {
@@ -175,7 +189,7 @@ public class Elevatorv2 : MonoBehaviour
 
         RefreshContentOffset();
         SetContentOffset(1f);
-        elevatorCanvasGroup.alpha = 0f;
+        SetElevatorCanvasAlpha(0f);
         elevatorCanvasGroup.interactable = false;
         elevatorCanvasGroup.blocksRaycasts = false;
         elevatorCanvas.gameObject.SetActive(false);
@@ -214,6 +228,8 @@ public class Elevatorv2 : MonoBehaviour
 
         if (mainPanel == null || informationText == null)
             Debug.LogError("[Elevatorv2] Assign the main panel and information TMP_Text in the Inspector.", this);
+        else
+            informationText.raycastTarget = false;
         if (closeButton == null)
             Debug.LogError("[Elevatorv2] Assign the dedicated close button in the Inspector.", this);
         if (slideBackButton == null)
@@ -222,9 +238,9 @@ public class Elevatorv2 : MonoBehaviour
         if (slideBackButton != null)
         {
             slideBackButton.gameObject.SetActive(false);
+            AddButtonClickFeedback(slideBackButton);
             slideBackButton.onClick.AddListener(SlideBack);
             buttonBindings.Add(new ButtonBinding { Button = slideBackButton, Listener = SlideBack });
-            AddButtonPressAnimation(slideBackButton);
         }
 
         if (slideBackLabel != null)
@@ -232,9 +248,9 @@ public class Elevatorv2 : MonoBehaviour
 
         if (closeButton != null)
         {
+            AddButtonClickFeedback(closeButton);
             closeButton.onClick.AddListener(Close);
             buttonBindings.Add(new ButtonBinding { Button = closeButton, Listener = Close });
-            AddButtonPressAnimation(closeButton);
         }
 
         ConfigureSceneButtons();
@@ -348,6 +364,7 @@ public class Elevatorv2 : MonoBehaviour
         if (!isOpen || isClosing)
             return;
 
+        bool closeInformationFirst = informationViewOpen || panelTransitionInProgress;
         isOpen = false;
         isClosing = true;
 
@@ -356,6 +373,7 @@ public class Elevatorv2 : MonoBehaviour
             StopCoroutine(panelRoutine);
             panelRoutine = null;
         }
+        panelTransitionInProgress = false;
 
         if (transitionRoutine != null)
         {
@@ -365,17 +383,39 @@ public class Elevatorv2 : MonoBehaviour
 
         elevatorCanvasGroup.interactable = false;
         elevatorCanvasGroup.blocksRaycasts = false;
-        StartCanvasTransition(false);
+
+        if (closeInformationFirst)
+        {
+            DisableInformationButtons();
+            StartPanelTransition(CloseInformationBeforeCanvas());
+        }
+        else
+            StartCanvasTransition(false);
     }
 
     public void CloseFromButton() => Close();
 
+    private IEnumerator CloseInformationBeforeCanvas()
+    {
+        yield return AnimateInformationView(false, false, false);
+        panelRoutine = null;
+        panelTransitionInProgress = false;
+        StartCanvasTransition(false);
+    }
+
     public void SlideBack()
     {
-        if (!isOpen || !informationViewOpen || panelRoutine != null)
+        if (!isOpen || !informationViewOpen || panelTransitionInProgress)
             return;
 
-        panelRoutine = StartCoroutine(AnimateInformationView(false));
+        DisableInformationButtons();
+        StartPanelTransition(AnimateInformationView(false));
+    }
+
+    private void StartPanelTransition(IEnumerator routine)
+    {
+        panelTransitionInProgress = true;
+        panelRoutine = StartCoroutine(routine);
     }
 
     private void ConfigureSceneButtons()
@@ -394,10 +434,10 @@ public class Elevatorv2 : MonoBehaviour
 
             if (entry.SceneButton != null)
             {
+                AddButtonClickFeedback(entry.SceneButton);
                 UnityAction listener = () => LoadScene(entry);
                 entry.SceneButton.onClick.AddListener(listener);
                 buttonBindings.Add(new ButtonBinding { Button = entry.SceneButton, Listener = listener });
-                AddButtonPressAnimation(entry.SceneButton);
             }
             else
             {
@@ -407,13 +447,17 @@ public class Elevatorv2 : MonoBehaviour
         }
     }
 
-    private void AddButtonPressAnimation(Button button)
+    private void AddButtonClickFeedback(Button button, bool animatePress = true)
     {
-        if (button == null || !pressAnimatedButtons.Add(button))
+        if (button == null || !feedbackButtons.Add(button))
             return;
 
         UnityAction listener = () =>
         {
+            PlayButtonClickSound();
+            if (!animatePress)
+                return;
+
             if (buttonPressRoutines.TryGetValue(button, out Coroutine existingRoutine) &&
                 existingRoutine != null)
             {
@@ -425,6 +469,45 @@ public class Elevatorv2 : MonoBehaviour
 
         button.onClick.AddListener(listener);
         buttonBindings.Add(new ButtonBinding { Button = button, Listener = listener });
+    }
+
+    public void PlayButtonClickSound()
+    {
+        if (clickSound == null || clickVolume <= 0f)
+            return;
+
+        AudioSource audioSource = GetAvailableClickAudioSource();
+        if (enablePitchVariation)
+        {
+            float minimum = Mathf.Max(0.01f, Mathf.Min(minimumPitch, maximumPitch));
+            float maximum = Mathf.Max(minimum, Mathf.Max(minimumPitch, maximumPitch));
+            audioSource.pitch = UnityEngine.Random.Range(minimum, maximum);
+        }
+        else
+        {
+            audioSource.pitch = 1f;
+        }
+
+        audioSource.PlayOneShot(clickSound, Mathf.Clamp01(clickVolume));
+    }
+
+    private AudioSource GetAvailableClickAudioSource()
+    {
+        for (int i = 0; i < clickAudioSourcePool.Count; i++)
+        {
+            AudioSource audioSource = clickAudioSourcePool[i];
+            if (audioSource != null && !audioSource.isPlaying)
+                return audioSource;
+        }
+
+        GameObject audioObject = new GameObject("UI Click Audio Source");
+        audioObject.transform.SetParent(transform, false);
+        AudioSource newAudioSource = audioObject.AddComponent<AudioSource>();
+        newAudioSource.playOnAwake = false;
+        newAudioSource.spatialBlend = 0f;
+        newAudioSource.loop = false;
+        clickAudioSourcePool.Add(newAudioSource);
+        return newAudioSource;
     }
 
     private IEnumerator AnimateButtonPress(Button button)
@@ -482,8 +565,15 @@ public class Elevatorv2 : MonoBehaviour
         if (frontPanelImage == null || backPanelImage == null)
             return;
 
-        frontPanelImage.transform.SetAsFirstSibling();
+        if (informationPanel == null || informationPanel.parent != elevatorCanvas.transform)
+        {
+            Debug.LogError("[Elevatorv2] The information panel must be a direct child of the Elevator Canvas.", this);
+            return;
+        }
+
         backPanelImage.transform.SetAsFirstSibling();
+        informationPanel.SetSiblingIndex(backPanelImage.transform.GetSiblingIndex() + 1);
+        frontPanelImage.transform.SetSiblingIndex(informationPanel.GetSiblingIndex() + 1);
     }
 
     private void SetupSlideBackButton()
@@ -513,6 +603,36 @@ public class Elevatorv2 : MonoBehaviour
         slideBackButtonGroup.blocksRaycasts = false;
         slideBackButtonRect.anchoredPosition = GetSlideBackButtonPosition();
         slideBackButton.gameObject.SetActive(false);
+    }
+
+    private void SetupPanelCanvasGroups()
+    {
+        if (frontPanelImage != null)
+        {
+            frontPanelGroup = GetOrAddCanvasGroup(frontPanelImage.gameObject);
+            frontPanelGroup.ignoreParentGroups = true;
+            frontPanelGroup.alpha = elevatorCanvasGroup.alpha;
+        }
+
+        if (backPanelImage != null)
+        {
+            backPanelGroup = GetOrAddCanvasGroup(backPanelImage.gameObject);
+            backPanelGroup.ignoreParentGroups = false;
+            backPanelGroup.alpha = 0f;
+        }
+
+        if (informationPanel != null)
+        {
+            informationPanelGroup = GetOrAddCanvasGroup(informationPanel.gameObject);
+            informationPanelGroup.ignoreParentGroups = false;
+            informationPanelGroup.alpha = 0f;
+        }
+    }
+
+    private static CanvasGroup GetOrAddCanvasGroup(GameObject target)
+    {
+        CanvasGroup group = target.GetComponent<CanvasGroup>();
+        return group != null ? group : target.AddComponent<CanvasGroup>();
     }
 
     private Vector2 GetSlideBackButtonPosition()
@@ -555,9 +675,13 @@ public class Elevatorv2 : MonoBehaviour
         for (int i = 0; i < informationEntries.Length; i++)
         {
             InformationEntry entry = informationEntries[i];
+            Button informationButton = entry != null ? entry.InformationButton : null;
             informationButtonInteractability.Add(entry != null && entry.InformationButton != null
                 ? entry.InformationButton.interactable
                 : false);
+            informationButtonColors.Add(informationButton != null
+                ? informationButton.colors
+                : default(ColorBlock));
 
             if (entry == null)
             {
@@ -567,11 +691,11 @@ public class Elevatorv2 : MonoBehaviour
 
             if (entry.InformationButton != null)
             {
+                AddButtonClickFeedback(entry.InformationButton, false);
                 int entryIndex = i;
                 UnityAction listener = () => OpenInformationView(entryIndex);
                 entry.InformationButton.onClick.AddListener(listener);
                 buttonBindings.Add(new ButtonBinding { Button = entry.InformationButton, Listener = listener });
-                AddButtonPressAnimation(entry.InformationButton);
             }
             else
             {
@@ -585,8 +709,8 @@ public class Elevatorv2 : MonoBehaviour
 
     private void OpenInformationView(int entryIndex)
     {
-        if (!isOpen || transitionRoutine != null || panelRoutine != null ||
-            informationViewOpen || entryIndex < 0 || entryIndex >= informationEntries.Length)
+        if (!isOpen || transitionRoutine != null || panelTransitionInProgress ||
+            entryIndex < 0 || entryIndex >= informationEntries.Length)
             return;
 
         InformationEntry entry = informationEntries[entryIndex];
@@ -596,7 +720,30 @@ public class Elevatorv2 : MonoBehaviour
             return;
         }
 
+        if (informationViewOpen)
+        {
+            if (entryIndex != activeInformationEntryIndex)
+            {
+                DisableInformationButtons();
+                StartPanelTransition(SwitchInformationView(entryIndex));
+            }
+
+            return;
+        }
+
+        ShowInformationEntry(entryIndex);
+        DisableInformationButtons();
+        StartPanelTransition(AnimateInformationView(true));
+    }
+
+    private void ShowInformationEntry(int entryIndex)
+    {
+        InformationEntry entry = informationEntries[entryIndex];
         informationText.text = entry.InformationText;
+        if (informationPanelGroup != null)
+            informationPanelGroup.alpha = 0f;
+        if (backPanelGroup != null)
+            backPanelGroup.alpha = 0f;
         informationPanel.gameObject.SetActive(true);
         if (slideBackButton != null)
         {
@@ -607,16 +754,40 @@ public class Elevatorv2 : MonoBehaviour
         }
 
         informationViewOpen = true;
-        for (int i = 0; i < informationEntries.Length; i++)
-        {
-            if (informationEntries[i] != null && informationEntries[i].InformationButton != null)
-                informationEntries[i].InformationButton.interactable = false;
-        }
-
-        panelRoutine = StartCoroutine(AnimateInformationView(true));
+        activeInformationEntryIndex = entryIndex;
     }
 
-    private IEnumerator AnimateInformationView(bool opening)
+    private void DisableInformationButtons()
+    {
+        for (int i = 0; i < informationEntries.Length; i++)
+        {
+            if (informationEntries[i] == null || informationEntries[i].InformationButton == null)
+                continue;
+
+            Button button = informationEntries[i].InformationButton;
+            ColorBlock colors = i < informationButtonColors.Count
+                ? informationButtonColors[i]
+                : button.colors;
+            button.colors = WithGreyButtonColors(colors);
+            button.interactable = false;
+        }
+    }
+
+    private IEnumerator SwitchInformationView(int entryIndex)
+    {
+        yield return AnimateInformationView(false, false, false);
+        ShowInformationEntry(entryIndex);
+        DisableInformationButtons();
+        yield return AnimateInformationView(true, false, false);
+        RestoreInformationButtonInteractability();
+        panelRoutine = null;
+        panelTransitionInProgress = false;
+    }
+
+    private IEnumerator AnimateInformationView(
+        bool opening,
+        bool clearPanelRoutine = true,
+        bool restoreButtons = true)
     {
         Vector2 mainStart = mainPanel.anchoredPosition;
         Vector2 informationStart = informationPanel.anchoredPosition;
@@ -624,8 +795,8 @@ public class Elevatorv2 : MonoBehaviour
             ? mainPanelOpenPosition + mainPanelSlideOffset
             : mainPanelOpenPosition;
         Vector2 informationTarget = opening
-            ? informationPanelOpenPosition
-            : informationPanelOpenPosition + informationPanelStartOffset;
+            ? informationPanelOpenPosition + backPanelSlideOffset
+            : informationPanelOpenPosition;
         Vector2 frontStart = frontPanelImage != null
             ? frontPanelImage.rectTransform.anchoredPosition
             : Vector2.zero;
@@ -634,6 +805,9 @@ public class Elevatorv2 : MonoBehaviour
             : Vector2.zero;
         Vector2 frontTarget = frontPanelOpenPosition + (opening ? frontPanelSlideOffset : Vector2.zero);
         Vector2 backTarget = backPanelOpenPosition + (opening ? backPanelSlideOffset : Vector2.zero);
+        float informationAlphaStart = informationPanelGroup != null ? informationPanelGroup.alpha : 1f;
+        float backAlphaStart = backPanelGroup != null ? backPanelGroup.alpha : 1f;
+        float panelAlphaTarget = opening ? 1f : 0f;
         if (slideBackButtonGroup != null)
         {
             slideBackButtonGroup.interactable = false;
@@ -651,6 +825,10 @@ public class Elevatorv2 : MonoBehaviour
 
             mainPanel.anchoredPosition = Vector2.Lerp(mainStart, mainTarget, progress);
             informationPanel.anchoredPosition = Vector2.Lerp(informationStart, informationTarget, progress);
+            if (informationPanelGroup != null)
+                informationPanelGroup.alpha = Mathf.Lerp(informationAlphaStart, panelAlphaTarget, progress);
+            if (backPanelGroup != null)
+                backPanelGroup.alpha = Mathf.Lerp(backAlphaStart, panelAlphaTarget, progress);
             if (frontPanelImage != null)
                 frontPanelImage.rectTransform.anchoredPosition = Vector2.Lerp(frontStart, frontTarget, progress);
             if (backPanelImage != null)
@@ -664,6 +842,10 @@ public class Elevatorv2 : MonoBehaviour
 
         mainPanel.anchoredPosition = mainTarget;
         informationPanel.anchoredPosition = informationTarget;
+        if (informationPanelGroup != null)
+            informationPanelGroup.alpha = panelAlphaTarget;
+        if (backPanelGroup != null)
+            backPanelGroup.alpha = panelAlphaTarget;
         if (frontPanelImage != null)
             frontPanelImage.rectTransform.anchoredPosition = frontTarget;
         if (backPanelImage != null)
@@ -689,15 +871,21 @@ public class Elevatorv2 : MonoBehaviour
             }
 
             informationViewOpen = false;
-            RestoreInformationButtonInteractability();
+            activeInformationEntryIndex = -1;
         }
 
-        panelRoutine = null;
+        if (restoreButtons)
+            RestoreInformationButtonInteractability();
+        if (clearPanelRoutine)
+        {
+            panelRoutine = null;
+            panelTransitionInProgress = false;
+        }
     }
 
     private void LoadScene(SceneEntry entry)
     {
-        if (!isOpen || transitionRoutine != null || panelRoutine != null)
+        if (!isOpen || transitionRoutine != null || panelTransitionInProgress)
             return;
 
         if (string.IsNullOrWhiteSpace(entry.SceneName))
@@ -929,7 +1117,7 @@ public class Elevatorv2 : MonoBehaviour
             float progress = Mathf.SmoothStep(0f, 1f, t);
 
             SetContentOffset(Mathf.Lerp(startOffset, targetOffset, progress));
-            elevatorCanvasGroup.alpha = Mathf.Lerp(startAlpha, targetAlpha, progress);
+            SetElevatorCanvasAlpha(Mathf.Lerp(startAlpha, targetAlpha, progress));
 
             if (t >= 1f)
                 break;
@@ -957,6 +1145,13 @@ public class Elevatorv2 : MonoBehaviour
         }
 
         transitionRoutine = null;
+    }
+
+    private void SetElevatorCanvasAlpha(float alpha)
+    {
+        elevatorCanvasGroup.alpha = alpha;
+        if (frontPanelGroup != null)
+            frontPanelGroup.alpha = alpha;
     }
 
     private void RefreshContentOffset()
@@ -1039,6 +1234,7 @@ public class Elevatorv2 : MonoBehaviour
             StopCoroutine(panelRoutine);
             panelRoutine = null;
         }
+        panelTransitionInProgress = false;
 
         if (mainPanel != null)
             mainPanel.anchoredPosition = mainPanelOpenPosition;
@@ -1048,9 +1244,13 @@ public class Elevatorv2 : MonoBehaviour
             backPanelImage.rectTransform.anchoredPosition = backPanelOpenPosition;
         if (informationPanel != null)
         {
-            informationPanel.anchoredPosition = informationPanelOpenPosition + informationPanelStartOffset;
+            informationPanel.anchoredPosition = informationPanelOpenPosition;
             informationPanel.gameObject.SetActive(false);
         }
+        if (informationPanelGroup != null)
+            informationPanelGroup.alpha = 0f;
+        if (backPanelGroup != null)
+            backPanelGroup.alpha = 0f;
 
         if (slideBackButton != null)
         {
@@ -1066,17 +1266,39 @@ public class Elevatorv2 : MonoBehaviour
             slideBackButton.gameObject.SetActive(false);
         }
 
-        RestoreInformationButtonInteractability();
         informationViewOpen = false;
+        activeInformationEntryIndex = -1;
+        RestoreInformationButtonInteractability();
     }
 
     private void RestoreInformationButtonInteractability()
     {
         for (int i = 0; i < informationEntries.Length && i < informationButtonInteractability.Count; i++)
         {
-            if (informationEntries[i] != null && informationEntries[i].InformationButton != null)
-                informationEntries[i].InformationButton.interactable = informationButtonInteractability[i];
+            if (informationEntries[i] == null || informationEntries[i].InformationButton == null)
+                continue;
+
+            Button button = informationEntries[i].InformationButton;
+            ColorBlock colors = i < informationButtonColors.Count
+                ? informationButtonColors[i]
+                : button.colors;
+            button.colors = i == activeInformationEntryIndex
+                ? WithGreyButtonColors(colors)
+                : colors;
+            button.interactable = informationButtonInteractability[i];
         }
+    }
+
+    private static ColorBlock WithGreyButtonColors(ColorBlock colors)
+    {
+        colors.normalColor = InformationButtonGrey;
+        colors.highlightedColor = InformationButtonGrey;
+        colors.pressedColor = InformationButtonGrey;
+        colors.selectedColor = InformationButtonGrey;
+        colors.disabledColor = InformationButtonGrey;
+        colors.colorMultiplier = 1f;
+        colors.fadeDuration = 0f;
+        return colors;
     }
 
     private void RestoreStateImmediately()
@@ -1090,7 +1312,7 @@ public class Elevatorv2 : MonoBehaviour
         ResetInformationView();
         if (elevatorCanvasGroup != null)
         {
-            elevatorCanvasGroup.alpha = 0f;
+            SetElevatorCanvasAlpha(0f);
             elevatorCanvasGroup.interactable = false;
             elevatorCanvasGroup.blocksRaycasts = false;
         }
