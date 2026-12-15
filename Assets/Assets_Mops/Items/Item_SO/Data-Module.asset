@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: Data-Module
   m_EditorClassIdentifier: Assembly-CSharp::ItemSO
   itemName: Data Module
-  itemSprite: {fileID: -2014103170262957532, guid: 5e3151a394bd3451e889ae0010022056, type: 3}
-  itemDescription: A dark, ultra-light titanium bar. Stronger than steel at half
-    the weight.
+  itemSprite: {fileID: 8967198250652229127, guid: 5e3151a394bd3451e889ae0010022056, type: 3}
+  itemDescription: A sealed storage module with its status lights still blinking.
+    Whatever is on it, someone wanted it kept safe.
   statToChange: 0
   amountToChangeStat: 0
   attributeToChange: 0
