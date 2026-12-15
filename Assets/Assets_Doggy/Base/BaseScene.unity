@@ -24797,7 +24797,6 @@ MonoBehaviour:
   informationPanel: {fileID: 1046011354}
   informationText: {fileID: 454366613}
   mainPanelSlideOffset: {x: -450, y: 0}
-  informationPanelStartOffset: {x: 900, y: 0}
   frontPanelSlideOffset: {x: -450, y: 0}
   backPanelSlideOffset: {x: 450, y: 0}
   slideBackButtonSpritePosition: {x: 0.32, y: 0.08}
