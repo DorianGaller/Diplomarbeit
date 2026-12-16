@@ -15,6 +15,12 @@ public class EnemyChase : MonoBehaviour
     public float waypointTolerance = 0.15f;
     public float stopDistanceFromPlayer = 1.5f;
 
+    [Header("Ziel ueberschreiben")]
+    [Tooltip("Gesetzt = laeuft hierhin statt zum Spieler (z.B. Terminal im Verteidigungsraum)")]
+    public Transform targetOverride;
+    [Tooltip("Abstand zum Ziel-Override, ab dem der Gegner stehen bleibt")]
+    public float stopDistanceFromOverride = 0.9f;
+
     private Transform player;
     private List<Vector2> currentPath = new List<Vector2>();
     private int pathIndex = 0;
@@ -34,19 +40,21 @@ public class EnemyChase : MonoBehaviour
 
     void Update()
     {
-        if (player == null) return;
+        Transform target = targetOverride != null ? targetOverride : player;
+        if (target == null) return;
 
-        float distanceToPlayer = Vector2.Distance(transform.position, player.position);
+        float distanceToPlayer = Vector2.Distance(transform.position, target.position);
+        float stopDistance = targetOverride != null ? stopDistanceFromOverride : stopDistanceFromPlayer;
 
         repathTimer += Time.deltaTime;
         if (repathTimer >= repathInterval)
         {
             repathTimer = 0f;
-            currentPath = GridAStar.FindPath(transform.position, player.position, cellSize, obstacleLayer);
+            currentPath = GridAStar.FindPath(transform.position, target.position, cellSize, obstacleLayer);
             pathIndex = 0;
         }
 
-        if (distanceToPlayer <= stopDistanceFromPlayer)
+        if (distanceToPlayer <= stopDistance)
             return;   // nah genug dran, Nahkampf/Fernkampf-Skripte übernehmen die Attacke
 
         FollowPath();
