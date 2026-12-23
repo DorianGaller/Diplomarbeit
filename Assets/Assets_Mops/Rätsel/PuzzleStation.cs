@@ -18,6 +18,10 @@ public abstract class PuzzleStation : InteractableBase
     [SerializeField] private string noPowerText = "NO POWER";
     [SerializeField] private string solvedText = "ONLINE";
 
+    [Header("Fenster-Farben")]
+    [SerializeField] protected Color frameColor = new Color32(150, 60, 220, 255);
+    [SerializeField] protected Color titleColor = new Color32(63, 224, 255, 255);
+
     [Header("Aussehen in der Welt")]
     [SerializeField] private SpriteRenderer stationRenderer;
     [SerializeField] private Sprite noPowerSprite;
@@ -213,10 +217,10 @@ public abstract class PuzzleStation : InteractableBase
         backdrop = NewImage("Backdrop", root, ColBackdrop, Vector2.zero, Vector2.zero);
         Stretch(backdrop.rectTransform);
 
-        Image frame = NewImage("Frame", root, ColPurple, new Vector2(1164, 824), Vector2.zero);
+        Image frame = NewImage("Frame", root, frameColor, new Vector2(1164, 824), Vector2.zero);
         NewImage("Panel", frame.transform, ColPanel, new Vector2(1152, 812), Vector2.zero);
         NewImage("TitleBar", frame.transform, ColPanelDark, new Vector2(1152, 80), new Vector2(0, 366));
-        NewText("Title", frame.transform, stationTitle, 44, ColCyan, new Vector2(1100, 70), new Vector2(0, 366));
+        NewText("Title", frame.transform, stationTitle, 44, titleColor, new Vector2(1100, 70), new Vector2(0, 366));
         NewText("Hint", frame.transform, "[ESC] close", 26, ColMuted, new Vector2(300, 40), new Vector2(400, -376),
                 TextAlignmentOptions.Right);
         statusText = NewText("Status", frame.transform, "", 30, ColMuted, new Vector2(900, 50), new Vector2(-90, -376),
@@ -274,7 +278,7 @@ public abstract class PuzzleStation : InteractableBase
         }
     }
 
-        private void UpdateVisuals()
+    private void UpdateVisuals()
     {
         if (stationRenderer != null)
         {

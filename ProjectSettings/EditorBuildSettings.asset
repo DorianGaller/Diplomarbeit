@@ -56,6 +56,21 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Assets_Mops/Stockwerke/3. Stock/FirstRessourcenRoomThirdFloor.unity
     guid: 1539fbede37ee4bd886b8e7f452cdb69
+  - enabled: 1
+    path: Assets/Assets_Mops/Stockwerke/3. Stock/FirstDefendRoomThirdFloor.unity
+    guid: 2824552b3e4bec849a94f12498121465
+  - enabled: 1
+    path: Assets/Assets_Mops/Stockwerke/3. Stock/BossRoomThirdFloor.unity
+    guid: 1aa19a3dc225f2e459c9591a143e11e0
+  - enabled: 1
+    path: Assets/Assets_Mops/Stockwerke/3. Stock/SecondEscapeRoomThirdFloor.unity
+    guid: f0d9e72becf2eaf47997e69c29193253
+  - enabled: 1
+    path: Assets/Assets_Mops/Stockwerke/3. Stock/SecondFightRoomThirdFloor.unity
+    guid: fe941c1a6a9a55940a50e26b6980f5be
+  - enabled: 1
+    path: Assets/Assets_Mops/Stockwerke/3. Stock/SecondRessourcenRoomThirdFloor.unity
+    guid: 958feaae7a6da1b4d84014f8a3773a8b
   m_configObjects:
     com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f, type: 2}
     com.unity.input.settings: {fileID: 11400000, guid: c316465bbc005c14fa8dac270a9c61a4, type: 2}
