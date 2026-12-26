@@ -163,7 +163,28 @@ public class DefenseRoom : InteractableBase
         }
     }
 
-    protected override bool ShouldShowPrompt() => state == State.Idle;
+        protected override bool ShouldShowPrompt() => state == State.Idle;
+
+    // ── F-Hinweis (wie bei den Raetsel-Stationen) ───────────
+    private TMP_Text sharedPrompt;
+    private bool promptShown;
+
+    protected override void Update()
+    {
+        base.Update();
+
+        bool show = playerInRange && state == State.Idle;
+        if (show == promptShown) return;
+
+        if (sharedPrompt == null && player != null)
+            foreach (TMP_Text t in player.GetComponentsInChildren<TMP_Text>(true))
+                if (t.name == "InteractText") sharedPrompt = t;
+        if (sharedPrompt == null) return;
+
+        sharedPrompt.text = promptText;
+        sharedPrompt.gameObject.SetActive(show);
+        promptShown = show;
+    }
 
     protected override void OnInteractPressed()
     {
