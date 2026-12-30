@@ -5,6 +5,7 @@ using UnityEngine.UI;
 
 public class Pause_Screen_Script : MonoBehaviour
 {
+    private static readonly Vector3 BaseReturnPosition = new Vector3(28.42051f, -25.47956f, 0f);
     private static string sceneForPlayerCleanup;
     private static int playerIndexForCleanup;
 
@@ -100,6 +101,29 @@ public class Pause_Screen_Script : MonoBehaviour
 
     public void ReturnToBaseScene()
     {
+        if (string.IsNullOrWhiteSpace(baseSceneName))
+        {
+            Debug.LogError("Set the scene name in the Inspector before loading it.", this);
+            return;
+        }
+
+        DontDestroy persistentPlayer = GetComponentInParent<DontDestroy>();
+        if (persistentPlayer == null)
+        {
+            Debug.LogError("The pause screen must be a child of the persistent player to return to base.", this);
+            return;
+        }
+
+        DoorTransition.nextSpawnID = "";
+        persistentPlayer.transform.position = BaseReturnPosition;
+        Rigidbody2D playerBody = persistentPlayer.GetComponent<Rigidbody2D>();
+        if (playerBody != null)
+        {
+            playerBody.position = BaseReturnPosition;
+            playerBody.linearVelocity = Vector2.zero;
+            playerBody.angularVelocity = 0f;
+        }
+
         LoadScene(baseSceneName);
     }
 
@@ -280,6 +304,12 @@ public class Pause_Screen_Script : MonoBehaviour
         foreach (GameObject screen in screensThatHandleEscape)
         {
             if (screen != null && screen.activeInHierarchy)
+                return true;
+        }
+
+        foreach (InventoryManager inventoryManager in FindObjectsByType<InventoryManager>())
+        {
+            if (inventoryManager.IsEscapeScreenOpen)
                 return true;
         }
 

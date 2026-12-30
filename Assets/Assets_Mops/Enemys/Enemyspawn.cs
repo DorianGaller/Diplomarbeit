@@ -31,7 +31,7 @@ public class EnemySpawn : MonoBehaviour
 
     [Header("Spawn Area")]
     public Vector3 spawnAreaSize = new Vector3(10, 0, 10);
-    
+
 
     [Header("Abstand zu Hitboxen")]
     [Tooltip("Gegner spawnen nicht in/an Collidern auf diesen Layern. Nothing = automatisch Layer 'Tilemap'")]
@@ -92,6 +92,10 @@ public class EnemySpawn : MonoBehaviour
 
     public System.Action OnAllWavesCompleted;
     public static event System.Action<GameObject> OnEnemySpawned;   // NEU
+
+
+    /// <summary>Fuer andere Raeume (z.B. DefenseRoom), die selbst Gegner spawnen.</summary>
+    public static void NotifyEnemySpawned(GameObject enemy) => OnEnemySpawned?.Invoke(enemy);
 
     void Start()
     {
@@ -237,7 +241,7 @@ public class EnemySpawn : MonoBehaviour
         OnEnemySpawned?.Invoke(enemy);
     }
 
-        Vector3 GetValidSpawnPosition(GameObject prefab)
+    Vector3 GetValidSpawnPosition(GameObject prefab)
     {
         int mask = spawnBlockLayer.value != 0 ? spawnBlockLayer.value : LayerMask.GetMask("Tilemap");
 

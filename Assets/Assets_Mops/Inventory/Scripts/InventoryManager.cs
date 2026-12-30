@@ -48,6 +48,7 @@ public class InventoryManager : MonoBehaviour
 
     private bool menuActivated;
     public bool chestOpen;
+    public bool IsEscapeScreenOpen => menuActivated || chestOpen;
 
     private RectTransform equipmentItemGridRect;
     private GridLayoutGroup equipmentItemGridLayout;
