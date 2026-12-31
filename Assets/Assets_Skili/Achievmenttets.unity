@@ -274,8 +274,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -18.8, y: 0.48}
-  m_SizeDelta: {x: 12.1596, y: 5.6009}
+  m_AnchoredPosition: {x: 162, y: 76}
+  m_SizeDelta: {x: 59.224, y: 41.1253}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &801871447
 MonoBehaviour:
@@ -290,14 +290,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 0.7568628, g: 0.7568628, b: 0.7568628, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
+  m_Sprite: {fileID: 4716429076600413205, guid: 0b126d398b76bfa4686be88bc555f493, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -349,8 +349,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 3.69, y: -1.4}
-  m_SizeDelta: {x: 12.0993, y: 5.0575}
+  m_AnchoredPosition: {x: 221, y: 93}
+  m_SizeDelta: {x: 199.7519, y: -149.7778}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1642186488
 MonoBehaviour:
@@ -399,8 +399,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 1
-  m_fontSizeBase: 1
+  m_fontSize: 36
+  m_fontSizeBase: 36
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -438,7 +438,7 @@ MonoBehaviour:
   m_VertexBufferAutoSizeReduction: 0
   m_useMaxVisibleDescender: 1
   m_pageToDisplay: 1
-  m_margin: {x: 0, y: 0, z: 0, w: 0}
+  m_margin: {x: 0, y: -118.554306, z: -182.90353, w: 0}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
   m_hasFontAssetChanged: 0
@@ -488,8 +488,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -456.50055, y: -253.99106}
-  m_SizeDelta: {x: -922.4725, y: -516.2887}
+  m_AnchoredPosition: {x: -0.0024719238, y: 0.000091552734}
+  m_SizeDelta: {x: 0.0050049, y: 0.00024414}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1647389427
 MonoBehaviour:
@@ -667,17 +667,9 @@ PrefabInstance:
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
-    m_AddedGameObjects:
-    - targetCorrespondingSourceObject: {fileID: 8771287510499454700, guid: 28d3ca600f5e37840a22277d04e4ee80, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 2005354903}
+    m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 28d3ca600f5e37840a22277d04e4ee80, type: 3}
---- !u!4 &1888774919 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 8771287510499454700, guid: 28d3ca600f5e37840a22277d04e4ee80, type: 3}
-  m_PrefabInstance: {fileID: 1888774918}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1 &2005354902
 GameObject:
   m_ObjectHideFlags: 0
@@ -705,13 +697,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2005354902}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -1.30055, y: 1.62918, z: 0}
+  m_LocalScale: {x: 0.25, y: 0.24, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 67968637}
-  m_Father: {fileID: 1888774919}
+  m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &2005354904
 MonoBehaviour:
@@ -725,7 +717,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f5ec53b9340f69d499b7829325ef171e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AchievementManager
-  achievements: []
+  achievements:
+  - {fileID: 11400000, guid: 1a1d791444c8a8a408168640f4f36d57, type: 2}
 --- !u!114 &2005354905
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -754,4 +747,5 @@ MonoBehaviour:
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
+  - {fileID: 2005354903}
   - {fileID: 1888774918}
