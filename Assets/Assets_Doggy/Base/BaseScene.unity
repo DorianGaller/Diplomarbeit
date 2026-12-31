@@ -23151,26 +23151,30 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 786185312495133217, guid: 28d3ca600f5e37840a22277d04e4ee80, type: 3}
-      propertyPath: m_IsActive
-      value: 1
-      objectReference: {fileID: 0}
     - target: {fileID: 2043248121099713614, guid: 28d3ca600f5e37840a22277d04e4ee80, type: 3}
       propertyPath: m_Name
       value: Main Character
       objectReference: {fileID: 0}
-    - target: {fileID: 2043248121099713614, guid: 28d3ca600f5e37840a22277d04e4ee80, type: 3}
-      propertyPath: m_IsActive
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 2726128727073624368, guid: 28d3ca600f5e37840a22277d04e4ee80, type: 3}
-      propertyPath: m_IsActive
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 5324229397340954904, guid: 28d3ca600f5e37840a22277d04e4ee80, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
+    - target: {fileID: 5352846923737398640, guid: 28d3ca600f5e37840a22277d04e4ee80, type: 3}
+      propertyPath: 'screensThatHandleEscape.Array.data[0]'
+      value: 
+      objectReference: {fileID: 947641505}
+    - target: {fileID: 5352846923737398640, guid: 28d3ca600f5e37840a22277d04e4ee80, type: 3}
+      propertyPath: 'screensThatHandleEscape.Array.data[1]'
+      value: 
+      objectReference: {fileID: 1922322428}
+    - target: {fileID: 5352846923737398640, guid: 28d3ca600f5e37840a22277d04e4ee80, type: 3}
+      propertyPath: 'screensThatHandleEscape.Array.data[2]'
+      value: 
+      objectReference: {fileID: 1873970137}
+    - target: {fileID: 5352846923737398640, guid: 28d3ca600f5e37840a22277d04e4ee80, type: 3}
+      propertyPath: 'screensThatHandleEscape.Array.data[3]'
+      value: 
+      objectReference: {fileID: 1031129840}
+    - target: {fileID: 5352846923737398640, guid: 28d3ca600f5e37840a22277d04e4ee80, type: 3}
+      propertyPath: 'screensThatHandleEscape.Array.data[4]'
+      value: 
+      objectReference: {fileID: 1210203614}
     - target: {fileID: 5915155793719968739, guid: 28d3ca600f5e37840a22277d04e4ee80, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0
@@ -23272,7 +23276,8 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
-    m_RemovedGameObjects: []
+    m_RemovedGameObjects:
+    - {fileID: 5757705680979941483, guid: 28d3ca600f5e37840a22277d04e4ee80, type: 3}
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 28d3ca600f5e37840a22277d04e4ee80, type: 3}
@@ -24791,6 +24796,11 @@ MonoBehaviour:
   slideBackText: Slide Back
   buttonPressScale: 0.88
   buttonPressDuration: 0.16
+  clickSound: {fileID: 0}
+  minimumPitch: 0.95
+  maximumPitch: 1.05
+  clickVolume: 0.8
+  enablePitchVariation: 1
   frontPanelObject: {fileID: 223538700}
   backPanelObject: {fileID: 1475830097}
   mainPanel: {fileID: 1370060655}
