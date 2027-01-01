@@ -9,7 +9,7 @@ using UnityEngine.UI;
 /// ESC (oder F) schliesst es wieder. Geloeste Stationen werden im Spielstand gemerkt.
 /// Die einzelnen Minigames erben davon (PowerGridStation, PatchPanelStation, WireCutStation).
 /// </summary>
-public abstract class PuzzleStation : InteractableBase
+public abstract class PuzzleStation : InteractableBase, IEscapePriorityHandler
 {
     [Header("Station")]
     [SerializeField] protected string stationTitle = "STATION";
@@ -94,7 +94,7 @@ public abstract class PuzzleStation : InteractableBase
     {
         if (IsOpen)
         {
-            if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(interactionKey))
+            if (Input.GetKeyDown(interactionKey))
                 Close();
             else if (!IsSolved)
                 UpdatePuzzle();
@@ -109,6 +109,15 @@ public abstract class PuzzleStation : InteractableBase
             wasInRange = playerInRange;
             UpdatePrompt();
         }
+    }
+
+    public bool HandleEscape()
+    {
+        if (!IsOpen)
+            return false;
+
+        Close();
+        return true;
     }
 
     protected virtual void OnDisable()

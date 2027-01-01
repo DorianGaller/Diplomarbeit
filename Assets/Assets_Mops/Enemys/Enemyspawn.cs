@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.Tilemaps;
 using TMPro;
 
-public class EnemySpawn : MonoBehaviour
+public class EnemySpawn : MonoBehaviour, IEscapeInputBlocker
 {
     [System.Serializable]
     public class EnemyTypeCount
@@ -87,8 +87,10 @@ public class EnemySpawn : MonoBehaviour
     private List<GameObject> spawnQueue = new List<GameObject>();
 
     private bool roomActive = false;
+    private bool exitCameraPanActive;
 
     public bool IsCleared { get; private set; }   // NEU – Raum startet nicht mehr automatisch
+    public bool BlocksEscapeInput => exitCameraPanActive;
 
     public System.Action OnAllWavesCompleted;
     public static event System.Action<GameObject> OnEnemySpawned;   // NEU
@@ -412,6 +414,7 @@ public class EnemySpawn : MonoBehaviour
 
     IEnumerator PanCameraToExit()
     {
+        exitCameraPanActive = true;
         if (uiRoot != null) uiRoot.SetActive(false);
         SetPlayerLocked(true);
 
@@ -420,27 +423,37 @@ public class EnemySpawn : MonoBehaviour
         float startSize = mainCamera.orthographicSize;
         Transform target = cameraPanTarget != null ? cameraPanTarget : exitWorldPosition;
 
-        // Hin
-        Vector3 from = camT.position;
-        Vector3 to = new Vector3(target.position.x, target.position.y, from.z);
-        float zoom = exitZoomSize > 0f ? exitZoomSize : startSize;
-        yield return MoveCamera(from, to, startSize, zoom);
-
-        // Erst jetzt geht der Ausgang auf, waehrend die Kamera hinschaut
-        RemoveExitTile();
-        yield return new WaitForSeconds(cameraHoldTime);
-
-        // Zurueck zum Spieler
-        if (returnCameraAfterPan)
+        bool completed = false;
+        try
         {
-            Vector3 back = camT.parent != null ? camT.parent.TransformPoint(localStart) : from;
-            yield return MoveCamera(camT.position, back, mainCamera.orthographicSize, startSize);
-            camT.localPosition = localStart;
-            mainCamera.orthographicSize = startSize;
-        }
+            Vector3 from = camT.position;
+            Vector3 to = new Vector3(target.position.x, target.position.y, from.z);
+            float zoom = exitZoomSize > 0f ? exitZoomSize : startSize;
+            yield return MoveCamera(from, to, startSize, zoom);
 
-        SetPlayerLocked(false);
-        if (uiRoot != null) uiRoot.SetActive(true);
+            RemoveExitTile();
+            yield return new WaitForSeconds(cameraHoldTime);
+
+            if (returnCameraAfterPan)
+            {
+                Vector3 back = camT.parent != null ? camT.parent.TransformPoint(localStart) : from;
+                yield return MoveCamera(camT.position, back, mainCamera.orthographicSize, startSize);
+            }
+
+            completed = true;
+        }
+        finally
+        {
+            if ((!completed || returnCameraAfterPan) && mainCamera != null)
+            {
+                camT.localPosition = localStart;
+                mainCamera.orthographicSize = startSize;
+            }
+
+            SetPlayerLocked(false);
+            if (uiRoot != null) uiRoot.SetActive(true);
+            exitCameraPanActive = false;
+        }
     }
 
     IEnumerator MoveCamera(Vector3 from, Vector3 to, float sizeFrom, float sizeTo)

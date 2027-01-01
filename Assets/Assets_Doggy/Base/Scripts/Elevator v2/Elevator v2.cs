@@ -6,7 +6,7 @@ using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
 
-public class Elevatorv2 : MonoBehaviour
+public class Elevatorv2 : MonoBehaviour, IEscapePriorityHandler
 {
     [Serializable]
     private sealed class SceneEntry
@@ -263,9 +263,6 @@ public class Elevatorv2 : MonoBehaviour
     {
         if (isOpen || isClosing)
         {
-            if (isOpen && Input.GetKeyDown(KeyCode.Escape))
-                Close();
-
             return;
         }
 
@@ -287,6 +284,17 @@ public class Elevatorv2 : MonoBehaviour
         UpdatePlayerRange();
         if (playerInRange && Input.GetKeyDown(interactionKey))
             Open();
+    }
+
+    public bool HandleEscape()
+    {
+        if (!isOpen && !isClosing)
+            return false;
+
+        if (isOpen)
+            Close();
+
+        return true;
     }
 
     private void OnDisable()

@@ -6,7 +6,7 @@ using UnityEngine.SceneManagement;
 /// direkt ein Event zu feuern, laedt beim Bestaetigen eine neue Szene.
 /// Erbt Radius-Check, Prompt-Handling und Input von InteractableBase.
 /// </summary>
-public class ElevatorInteractable : InteractableBase
+public class ElevatorInteractable : InteractableBase, IEscapePriorityHandler
 {
     [Header("UI Referenzen")]
     [SerializeField] private GameObject elevatorPanel;
@@ -30,11 +30,17 @@ public class ElevatorInteractable : InteractableBase
     {
         base.Update();
 
-        if (isPanelOpen && Input.GetKeyDown(KeyCode.Escape))
-            ClosePanel();
-
         if (isPanelOpen && !playerInRange)
             ClosePanel();
+    }
+
+    public bool HandleEscape()
+    {
+        if (!isPanelOpen)
+            return false;
+
+        ClosePanel();
+        return true;
     }
 
     void TogglePanel()

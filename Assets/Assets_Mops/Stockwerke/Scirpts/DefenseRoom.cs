@@ -12,7 +12,7 @@ using TMPro;
 /// Saboteure laufen zum Terminal: solange einer dort steht, pausiert der Upload und das Terminal verliert HP.
 /// 100 % = EMP (alle Gegner fallen um), Exit geht auf. Terminal kaputt = Raum startet neu.
 /// </summary>
-public class DefenseRoom : InteractableBase
+public class DefenseRoom : InteractableBase, IEscapeInputBlocker
 {
     [System.Serializable]
     public class SpawnPoint
@@ -139,6 +139,8 @@ public class DefenseRoom : InteractableBase
     private readonly List<(GameObject go, bool saboteur)> enemies = new List<(GameObject, bool)>();
     private readonly Queue<TutorialManager.CallLine[]> callQueue = new Queue<TutorialManager.CallLine[]>();
     private bool callRunning;
+    private bool exitCameraPanActive;
+    public bool BlocksEscapeInput => exitCameraPanActive;
 
     protected override void Start()
     {
@@ -431,24 +433,36 @@ public class DefenseRoom : InteractableBase
             yield break;
         }
 
+        exitCameraPanActive = true;
         SetPlayerLocked(true);
         Transform camT = mainCamera.transform;
         Vector3 localStart = camT.localPosition;   // Kamera haengt am Spieler
         float startSize = mainCamera.orthographicSize;
         Transform target = cameraPanTarget != null ? cameraPanTarget : exitWorldPosition;
 
-        Vector3 from = camT.position;
-        Vector3 to = new Vector3(target.position.x, target.position.y, from.z);
-        yield return MoveCamera(from, to, startSize, exitZoomSize > 0f ? exitZoomSize : startSize);
+        try
+        {
+            Vector3 from = camT.position;
+            Vector3 to = new Vector3(target.position.x, target.position.y, from.z);
+            yield return MoveCamera(from, to, startSize, exitZoomSize > 0f ? exitZoomSize : startSize);
 
-        RemoveExitTiles();
-        yield return new WaitForSeconds(cameraHoldTime);
+            RemoveExitTiles();
+            yield return new WaitForSeconds(cameraHoldTime);
 
-        Vector3 back = camT.parent != null ? camT.parent.TransformPoint(localStart) : from;
-        yield return MoveCamera(camT.position, back, mainCamera.orthographicSize, startSize);
-        camT.localPosition = localStart;
-        mainCamera.orthographicSize = startSize;
-        SetPlayerLocked(false);
+            Vector3 back = camT.parent != null ? camT.parent.TransformPoint(localStart) : from;
+            yield return MoveCamera(camT.position, back, mainCamera.orthographicSize, startSize);
+        }
+        finally
+        {
+            if (mainCamera != null)
+            {
+                camT.localPosition = localStart;
+                mainCamera.orthographicSize = startSize;
+            }
+
+            SetPlayerLocked(false);
+            exitCameraPanActive = false;
+        }
     }
 
     private IEnumerator MoveCamera(Vector3 from, Vector3 to, float sizeFrom, float sizeTo)

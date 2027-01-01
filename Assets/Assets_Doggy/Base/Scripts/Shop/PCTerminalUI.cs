@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class PCTerminalUI : MonoBehaviour
+public class PCTerminalUI : MonoBehaviour, IEscapePriorityHandler
 {
     [Header("Root")]
     public GameObject terminalRoot;
@@ -57,16 +57,21 @@ public class PCTerminalUI : MonoBehaviour
             if (panel != null) panel.SetActive(false);
     }
 
-    void Update()
+    public bool HandleEscape()
     {
-        if (isOpen && Input.GetKeyDown(KeyCode.Escape))
-        {
-            bool anyAppOpen = false;
-            foreach (var p in appPanels)
-                if (p != null && p.activeSelf) anyAppOpen = true;
+        if (!isOpen)
+            return false;
 
-            if (anyAppOpen) ShowDesktop();
-            else Close();
+        foreach (GameObject panel in appPanels)
+        {
+            if (panel != null && panel.activeSelf)
+            {
+                ShowDesktop();
+                return true;
+            }
         }
+
+        Close();
+        return true;
     }
 }

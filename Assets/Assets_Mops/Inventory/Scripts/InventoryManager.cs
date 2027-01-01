@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 
-public class InventoryManager : MonoBehaviour
+public class InventoryManager : MonoBehaviour, IEscapePriorityHandler
 {
     [Header("Inventory UI")]
     public GameObject InventoryMenu;
@@ -58,11 +58,27 @@ public class InventoryManager : MonoBehaviour
 
     void Update()
     {
-        if (Input.GetButtonDown("Inventory") || Input.GetKeyDown(KeyCode.Escape))
+        if (Input.GetButtonDown("Inventory"))
             Inventory();
 
-        if (Input.GetButtonDown("EquipmentMenu") || Input.GetKeyDown(KeyCode.Escape))
+        if (Input.GetButtonDown("EquipmentMenu"))
             Equipment();
+    }
+
+    public bool HandleEscape()
+    {
+        if (!IsEscapeScreenOpen)
+            return false;
+
+        if (chestOpen)
+            CloseChestView();
+        else
+        {
+            CloseInventoryOnly();
+            CloseEquipmentOnly();
+        }
+
+        return true;
     }
 
     public void ShowItemPreview(string itemName, string itemDescription, Sprite itemSprite)
@@ -119,17 +135,6 @@ public class InventoryManager : MonoBehaviour
             }
         }
 
-        if (Input.GetKeyDown(KeyCode.Escape))
-        {
-            Time.timeScale = 1;
-            if (chestOpen)
-                CloseChestView();
-            else if (menuActivated)
-            {
-                CloseInventoryOnly();
-                CloseEquipmentOnly();
-            }
-        }
     }
 
     public void Equipment()
@@ -148,17 +153,6 @@ public class InventoryManager : MonoBehaviour
             }
         }
 
-        if (Input.GetKeyDown(KeyCode.Escape))
-        {
-            Time.timeScale = 1;
-            if (chestOpen)
-                CloseChestView();
-            else if (menuActivated)
-            {
-                CloseInventoryOnly();
-                CloseEquipmentOnly();
-            }
-        }
     }
 
     // ── NUR INVENTAR (Taste E) ────────────────────────────

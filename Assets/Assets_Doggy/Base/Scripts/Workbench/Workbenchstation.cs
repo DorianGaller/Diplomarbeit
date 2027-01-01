@@ -14,7 +14,7 @@ using UnityEngine;
 /// Close-Button im Canvas:
 ///     On Click() -> Objekt: Workbench, Funktion: WorkbenchStation.CloseFromButton
 /// </summary>
-public class WorkbenchStation : MonoBehaviour
+public class WorkbenchStation : MonoBehaviour, IEscapePriorityHandler
 {
     [Header("UI")]
     [Tooltip("Wurzel-GameObject des Workbench-Canvas.")]
@@ -49,12 +49,6 @@ public class WorkbenchStation : MonoBehaviour
             if (playerObj != null)
                 playerInteractKeys = playerObj.GetComponent<InteractKeys>();
         }
-    }
-
-    private void Update()
-    {
-        if (IsOpen && Input.GetKeyDown(KeyCode.Escape))
-            Close();
     }
 
     /// <summary>Ins onInteract-Event der Interactable-Komponente eintragen.</summary>
@@ -100,6 +94,15 @@ public class WorkbenchStation : MonoBehaviour
 
         if (playerInteractKeys != null)
             playerInteractKeys.EnableShooting(true);
+    }
+
+    public bool HandleEscape()
+    {
+        if (!IsOpen)
+            return false;
+
+        Close();
+        return true;
     }
 
     /// <summary>Fuer einen Schliessen-Button im Canvas.</summary>

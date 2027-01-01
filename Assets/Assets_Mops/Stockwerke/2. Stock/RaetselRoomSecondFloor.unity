@@ -10892,10 +10892,6 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 8837913861182243650, guid: 28d3ca600f5e37840a22277d04e4ee80, type: 3}
-      propertyPath: m_SortingOrder
-      value: 999
-      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -11247,6 +11243,8 @@ MonoBehaviour:
   requiredStation: {fileID: 1539315423}
   noPowerText: NO POWER
   solvedText: ONLINE
+  frameColor: {r: 0.5882353, g: 0.23529412, b: 0.8627451, a: 1}
+  titleColor: {r: 0.24705882, g: 0.8784314, b: 1, a: 1}
   stationRenderer: {fileID: 616441358}
   noPowerSprite: {fileID: 21300000, guid: 65de3caa389f548eaa582a5440350424, type: 3}
   activeSprite: {fileID: 21300000, guid: 3dafaccddb51643c4bff77c2bbf53444, type: 3}
@@ -13844,6 +13842,8 @@ MonoBehaviour:
   requiredStation: {fileID: 1654527592}
   noPowerText: NO POWER
   solvedText: ONLINE
+  frameColor: {r: 0.5882353, g: 0.23529412, b: 0.8627451, a: 1}
+  titleColor: {r: 0.24705882, g: 0.8784314, b: 1, a: 1}
   stationRenderer: {fileID: 1539315419}
   noPowerSprite: {fileID: 21300000, guid: 6fb24234f08d94fe990f54b6703a39cf, type: 3}
   activeSprite: {fileID: 21300000, guid: a366f4e422cfe4d239a01ba6cb1103db, type: 3}
@@ -14511,6 +14511,8 @@ MonoBehaviour:
   requiredStation: {fileID: 0}
   noPowerText: NO POWER
   solvedText: ONLINE
+  frameColor: {r: 0.5882353, g: 0.23529412, b: 0.8627451, a: 1}
+  titleColor: {r: 0.24705882, g: 0.8784314, b: 1, a: 1}
   stationRenderer: {fileID: 1654527590}
   noPowerSprite: {fileID: 0}
   activeSprite: {fileID: 21300000, guid: a7a5127bf4a664d4f8c216e25bcb6685, type: 3}

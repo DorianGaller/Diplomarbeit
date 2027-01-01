@@ -7,7 +7,7 @@ using UnityEngine;
 /// Nach jeder geloesten Station faehrt die Kamera kurz zur Stromanzeige, damit man sieht, was passiert.
 /// Der Zustand kommt aus dem Spielstand der Stationen, die Tuer selbst muss nichts speichern.
 /// </summary>
-public class PuzzlePowerDoor : MonoBehaviour
+public class PuzzlePowerDoor : MonoBehaviour, ISceneExitCleanup
 {
     [SerializeField] private PuzzleStation[] stations;
 
@@ -40,6 +40,10 @@ public class PuzzlePowerDoor : MonoBehaviour
 
     private bool isOpen;
     private bool panning;
+    private Camera panningCamera;
+    private Vector3 cameraLocalPositionBeforePan;
+    private float cameraSizeBeforePan;
+    private bool playerLockedForPan;
 
     private void Start()
     {
@@ -51,8 +55,15 @@ public class PuzzlePowerDoor : MonoBehaviour
 
     private void OnDestroy()
     {
+        CleanupForSceneExit();
         foreach (PuzzleStation s in stations)
             if (s != null) s.OnSolved -= OnStationSolved;
+    }
+
+    public void CleanupForSceneExit()
+    {
+        StopAllCoroutines();
+        RestorePanState();
     }
 
     private void OnStationSolved(PuzzleStation station)
@@ -74,41 +85,59 @@ public class PuzzlePowerDoor : MonoBehaviour
         while (panning) yield return null;
         panning = true;
 
-        // Erst warten, bis das Minigame-Fenster zu ist
-        while (station != null && station.IsOpen) yield return null;
-
-        Camera cam = Camera.main;
-        if (cam == null)
+        try
         {
+            while (station != null && station.IsOpen) yield return null;
+
+            Camera cam = Camera.main;
+            if (cam == null)
+            {
+                Refresh(true);
+                yield break;
+            }
+
+            panningCamera = cam;
+            cameraLocalPositionBeforePan = cam.transform.localPosition;
+            cameraSizeBeforePan = cam.orthographicSize;
+            Transform target = panTarget != null ? panTarget : lampRenderer != null ? lampRenderer.transform : transform;
+
+            SetPlayerLocked(true);
+            playerLockedForPan = true;
+
+            Vector3 from = cam.transform.position;
+            Vector3 to = new Vector3(target.position.x, target.position.y, from.z);
+            float zoom = panZoom > 0f ? panZoom : cameraSizeBeforePan;
+            yield return Move(cam, from, to, cameraSizeBeforePan, zoom);
+
             Refresh(true);
-            panning = false;
-            yield break;
+            yield return new WaitForSeconds(isOpen ? holdTime + 0.8f : holdTime);
+
+            Vector3 back = cam.transform.parent != null
+                ? cam.transform.parent.TransformPoint(cameraLocalPositionBeforePan)
+                : from;
+            yield return Move(cam, cam.transform.position, back, cam.orthographicSize, cameraSizeBeforePan);
+        }
+        finally
+        {
+            RestorePanState();
+        }
+    }
+
+    private void RestorePanState()
+    {
+        if (panningCamera != null)
+        {
+            panningCamera.transform.localPosition = cameraLocalPositionBeforePan;
+            panningCamera.orthographicSize = cameraSizeBeforePan;
+            panningCamera = null;
         }
 
-        Transform camT = cam.transform;
-        Vector3 localStart = camT.localPosition;   // Kamera haengt am Spieler
-        float startSize = cam.orthographicSize;
-        Transform target = panTarget != null ? panTarget : lampRenderer != null ? lampRenderer.transform : transform;
+        if (playerLockedForPan)
+        {
+            SetPlayerLocked(false);
+            playerLockedForPan = false;
+        }
 
-        SetPlayerLocked(true);
-
-        // Hin
-        Vector3 from = camT.position;
-        Vector3 to = new Vector3(target.position.x, target.position.y, from.z);
-        float zoom = panZoom > 0f ? panZoom : startSize;
-        yield return Move(cam, from, to, startSize, zoom);
-
-        // Lampe an (bei der letzten geht die Tuer auf)
-        Refresh(true);
-        yield return new WaitForSeconds(isOpen ? holdTime + 0.8f : holdTime);
-
-        // Zurueck zum Spieler
-        Vector3 back = camT.parent != null ? camT.parent.TransformPoint(localStart) : from;
-        yield return Move(cam, camT.position, back, cam.orthographicSize, startSize);
-        camT.localPosition = localStart;
-        cam.orthographicSize = startSize;
-
-        SetPlayerLocked(false);
         panning = false;
     }
 

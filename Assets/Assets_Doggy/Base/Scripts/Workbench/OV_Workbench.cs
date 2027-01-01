@@ -6,7 +6,7 @@ using UnityEngine.Events;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-public class OV_Workbench : MonoBehaviour
+public class OV_Workbench : MonoBehaviour, IEscapePriorityHandler
 {
     [Serializable]
     public class ButtonAction
@@ -169,9 +169,6 @@ public class OV_Workbench : MonoBehaviour
             // While a button animation runs, ignore all input.
             if (pressRoutine == null)
             {
-                if (Input.GetKeyDown(KeyCode.Escape))
-                    Close();
-
                 if (Input.GetKeyDown(KeyCode.Alpha1) || Input.GetKeyDown(KeyCode.Keypad1))
                     PressButton(firstButton);
                 if (Input.GetKeyDown(KeyCode.Alpha2) || Input.GetKeyDown(KeyCode.Keypad2))
@@ -187,6 +184,24 @@ public class OV_Workbench : MonoBehaviour
         UpdatePlayerRange();
         if (playerInRange && Input.GetKeyDown(interactionKey))
             Open();
+    }
+
+    public bool HandleEscape()
+    {
+        if (!isOpen)
+            return transition != null;
+
+        if (activeSubCanvas != null)
+        {
+            if (!activeSubCanvas.gameObject.activeInHierarchy)
+                ReturnToOverview();
+            return true;
+        }
+
+        if (pressRoutine == null)
+            Close();
+
+        return true;
     }
 
     private void OnDisable()

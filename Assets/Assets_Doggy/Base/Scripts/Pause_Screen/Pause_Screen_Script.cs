@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
@@ -5,6 +6,10 @@ using UnityEngine.UI;
 
 public class Pause_Screen_Script : MonoBehaviour
 {
+    private const int BaseReturnFadeSortingOrder = 32767;
+    private const float FadeToBlackDuration = 0.75f;
+    private const float FadeFromBlackDuration = 2f;
+
     private static readonly Vector3 BaseReturnPosition = new Vector3(28.42051f, -25.47956f, 0f);
     private static string sceneForPlayerCleanup;
     private static int playerIndexForCleanup;
@@ -23,9 +28,17 @@ public class Pause_Screen_Script : MonoBehaviour
     [SerializeField] private GameObject settingsCanvas;
     [SerializeField] private GameObject achievementsCanvas;
 
+    [Header("Base Return Fade")]
+    [Tooltip("Assign the black Image for the fade. It is positioned on a persistent, overscanned screen-space Canvas.")]
+    [SerializeField] private Image baseReturnFadePanel;
+
     [Header("Screens That Handle Escape Before Pause")]
     [Tooltip("Assign animated screens such as the Workbench and Elevator canvas. Escape closes these first.")]
     [SerializeField] private GameObject[] screensThatHandleEscape;
+
+    [Header("Escape Priority Handlers")]
+    [Tooltip("Add MonoBehaviours that implement IEscapePriorityHandler. They receive Escape before the pause menu.")]
+    [SerializeField] private MonoBehaviour[] escapePriorityHandlers;
 
     [Header("Scenes")]
     [SerializeField] private string baseSceneName = "BaseScene";
@@ -46,6 +59,7 @@ public class Pause_Screen_Script : MonoBehaviour
     private CursorLockMode cursorLockStateBeforePause;
     private bool cursorWasVisible;
     private bool isPaused;
+    private bool isReturningToBase;
     private GameObject activePausePage;
     private Canvas adjustedPageCanvas;
     private RectTransform adjustedPageCanvasRect;
@@ -62,6 +76,8 @@ public class Pause_Screen_Script : MonoBehaviour
 
     void Start()
     {
+        ValidateEscapePriorityHandlers();
+        InitializeBaseReturnFade();
         AddButtonListener(resumeButton, ResumeGame, "Resume");
         AddButtonListener(baseSceneButton, ReturnToBaseScene, "Base Scene");
         AddButtonListener(settingsButton, OpenSettingsCanvas, "Settings");
@@ -74,13 +90,76 @@ public class Pause_Screen_Script : MonoBehaviour
 
     void Update()
     {
+        if (isReturningToBase)
+            return;
+
         if (Input.GetKeyDown(KeyCode.Escape))
         {
             if (isPaused && activePausePage != pausePanel)
                 ShowPausePage(pausePanel);
-            else if (isPaused || !IsAnotherScreenOpen())
+            else if (isPaused)
+                TogglePause();
+            else if (IsEscapeBlockedByCutscene())
+                return;
+            else if (!TryHandlePriorityEscape() && !IsAnotherScreenOpen())
                 TogglePause();
         }
+    }
+
+    private void ValidateEscapePriorityHandlers()
+    {
+        if (escapePriorityHandlers == null)
+            return;
+
+        foreach (MonoBehaviour handler in escapePriorityHandlers)
+        {
+            if (handler != null && !(handler is IEscapePriorityHandler))
+                Debug.LogError(
+                    handler.GetType().Name + " must implement IEscapePriorityHandler to receive prioritized Escape input.",
+                    handler);
+        }
+    }
+
+    private bool TryHandlePriorityEscape()
+    {
+        if (escapePriorityHandlers != null)
+        {
+            foreach (MonoBehaviour behaviour in escapePriorityHandlers)
+            {
+                if (TryHandleEscape(behaviour))
+                    return true;
+            }
+        }
+
+        foreach (MonoBehaviour behaviour in FindObjectsByType<MonoBehaviour>())
+        {
+            if (TryHandleEscape(behaviour))
+                return true;
+        }
+
+        return false;
+    }
+
+    private bool TryHandleEscape(MonoBehaviour behaviour)
+    {
+        return behaviour != null
+            && behaviour.isActiveAndEnabled
+            && behaviour is IEscapePriorityHandler handler
+            && handler.HandleEscape();
+    }
+
+    private bool IsEscapeBlockedByCutscene()
+    {
+        foreach (MonoBehaviour behaviour in FindObjectsByType<MonoBehaviour>())
+        {
+            if (behaviour != null
+                && behaviour.gameObject.activeInHierarchy
+                && behaviour is IEscapeInputBlocker blocker
+                && blocker.BlocksEscapeInput)
+                return true;
+        }
+
+        return false;
     }
 
     public void TogglePause()
@@ -114,6 +193,80 @@ public class Pause_Screen_Script : MonoBehaviour
             return;
         }
 
+        StartCoroutine(ReturnToBaseSceneWithFade(persistentPlayer));
+    }
+
+    private void InitializeBaseReturnFade()
+    {
+        if (baseReturnFadePanel == null)
+            return;
+
+        Canvas pauseCanvas = pausePanel != null ? pausePanel.GetComponentInParent<Canvas>(true) : null;
+        if (pauseCanvas == null)
+        {
+            Debug.LogError("The pause panel must be inside a Canvas to display the base-return fade.", this);
+            return;
+        }
+
+        if (pauseCanvas.transform.localScale.sqrMagnitude < 0.000001f)
+            pauseCanvas.transform.localScale = Vector3.one;
+        pauseCanvas.enabled = true;
+
+        GameObject fadeCanvasObject = new GameObject(
+            "Base Return Fade Canvas",
+            typeof(RectTransform),
+            typeof(Canvas),
+            typeof(CanvasScaler),
+            typeof(GraphicRaycaster));
+        Canvas fadeCanvas = fadeCanvasObject.GetComponent<Canvas>();
+        fadeCanvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        fadeCanvas.targetDisplay = pauseCanvas.targetDisplay;
+        ConfigureBaseReturnFadeCanvas(fadeCanvas);
+
+        CanvasScaler scaler = fadeCanvasObject.GetComponent<CanvasScaler>();
+        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        scaler.referenceResolution = new Vector2(1920f, 1080f);
+        scaler.matchWidthOrHeight = 0.5f;
+
+        RectTransform fadeCanvasRect = fadeCanvasObject.GetComponent<RectTransform>();
+        fadeCanvasRect.anchorMin = Vector2.zero;
+        fadeCanvasRect.anchorMax = Vector2.one;
+        fadeCanvasRect.offsetMin = Vector2.zero;
+        fadeCanvasRect.offsetMax = Vector2.zero;
+        DontDestroyOnLoad(fadeCanvasObject);
+
+        FitBaseReturnFadePanelToCanvas(fadeCanvas);
+
+        Color color = baseReturnFadePanel.color;
+        color.r = 0f;
+        color.g = 0f;
+        color.b = 0f;
+        color.a = 0f;
+        baseReturnFadePanel.color = color;
+        baseReturnFadePanel.enabled = true;
+        baseReturnFadePanel.raycastTarget = false;
+    }
+
+    private IEnumerator ReturnToBaseSceneWithFade(DontDestroy persistentPlayer)
+    {
+        if (isReturningToBase)
+            yield break;
+
+        isReturningToBase = true;
+        if (baseReturnFadePanel == null)
+        {
+            Debug.LogError("Assign a full-screen fade Image beside the pause panel before returning to base.", this);
+        }
+        else
+        {
+            baseReturnFadePanel.gameObject.SetActive(true);
+            ConfigureBaseReturnFadeCanvas(baseReturnFadePanel.GetComponentInParent<Canvas>(true));
+            baseReturnFadePanel.transform.SetAsLastSibling();
+            baseReturnFadePanel.enabled = true;
+            baseReturnFadePanel.raycastTarget = true;
+            yield return FadeBaseReturnPanel(1f);
+        }
+
         DoorTransition.nextSpawnID = "";
         persistentPlayer.transform.position = BaseReturnPosition;
         Rigidbody2D playerBody = persistentPlayer.GetComponent<Rigidbody2D>();
@@ -124,7 +277,128 @@ public class Pause_Screen_Script : MonoBehaviour
             playerBody.angularVelocity = 0f;
         }
 
-        LoadScene(baseSceneName);
+        SetPaused(false);
+        RestorePlayerControls(persistentPlayer);
+        CleanupSceneExitHandlers();
+
+        if (string.IsNullOrWhiteSpace(baseSceneName))
+        {
+            Debug.LogError("Set the base scene name in the Inspector before returning to base.", this);
+            if (baseReturnFadePanel != null)
+                yield return FadeBaseReturnPanel(0f);
+            isReturningToBase = false;
+            yield break;
+        }
+
+        AsyncOperation sceneLoad = SceneManager.LoadSceneAsync(baseSceneName, LoadSceneMode.Single);
+        if (sceneLoad == null)
+        {
+            Debug.LogError("Unity could not start loading the base scene: " + baseSceneName, this);
+            if (baseReturnFadePanel != null)
+                yield return FadeBaseReturnPanel(0f);
+            isReturningToBase = false;
+            yield break;
+        }
+
+        while (!sceneLoad.isDone)
+        {
+            if (baseReturnFadePanel != null)
+                SetBaseReturnFadeAlpha(1f);
+            yield return null;
+        }
+
+        if (baseReturnFadePanel != null)
+        {
+            Canvas fadeCanvas = baseReturnFadePanel.GetComponentInParent<Canvas>(true);
+            ConfigureBaseReturnFadeCanvas(fadeCanvas);
+            FitBaseReturnFadePanelToCanvas(fadeCanvas);
+
+            baseReturnFadePanel.gameObject.SetActive(true);
+            baseReturnFadePanel.enabled = true;
+            baseReturnFadePanel.transform.SetAsLastSibling();
+            Canvas.ForceUpdateCanvases();
+            SetBaseReturnFadeAlpha(1f);
+            yield return new WaitForSecondsRealtime(0.15f);
+            yield return FadeBaseReturnPanel(0f);
+            baseReturnFadePanel.raycastTarget = false;
+        }
+
+        isReturningToBase = false;
+    }
+
+    private static void ConfigureBaseReturnFadeCanvas(Canvas canvas)
+    {
+        if (canvas == null)
+            return;
+
+        if (canvas.transform.localScale.sqrMagnitude < 0.000001f)
+            canvas.transform.localScale = Vector3.one;
+
+        canvas.enabled = true;
+        canvas.overrideSorting = true;
+        canvas.sortingOrder = BaseReturnFadeSortingOrder;
+
+        CanvasScaler scaler = canvas.GetComponent<CanvasScaler>();
+        if (scaler != null)
+            scaler.enabled = true;
+
+        GraphicRaycaster raycaster = canvas.GetComponent<GraphicRaycaster>();
+        if (raycaster != null)
+            raycaster.enabled = true;
+    }
+
+    private void FitBaseReturnFadePanelToCanvas(Canvas canvas)
+    {
+        if (canvas == null)
+        {
+            Debug.LogError("The base-return fade panel must remain inside its overlay Canvas.", this);
+            return;
+        }
+
+        RectTransform panelRect = baseReturnFadePanel.rectTransform;
+        if (panelRect.parent != canvas.transform)
+            panelRect.SetParent(canvas.transform, false);
+
+        panelRect.anchorMin = new Vector2(-0.05f, -0.05f);
+        panelRect.anchorMax = new Vector2(1.05f, 1.05f);
+        panelRect.offsetMin = Vector2.zero;
+        panelRect.offsetMax = Vector2.zero;
+        panelRect.anchoredPosition = Vector2.zero;
+        panelRect.sizeDelta = Vector2.zero;
+        panelRect.localScale = Vector3.one;
+        panelRect.localRotation = Quaternion.identity;
+    }
+
+    private void SetBaseReturnFadeAlpha(float alpha)
+    {
+        Color color = baseReturnFadePanel.color;
+        color.r = 0f;
+        color.g = 0f;
+        color.b = 0f;
+        color.a = alpha;
+        baseReturnFadePanel.color = color;
+    }
+
+    private IEnumerator FadeBaseReturnPanel(float targetAlpha)
+    {
+        if (targetAlpha <= 0f)
+            SetBaseReturnFadeAlpha(1f);
+
+        float duration = targetAlpha < 1f ? FadeFromBlackDuration : FadeToBlackDuration;
+        Color color = baseReturnFadePanel.color;
+        float startAlpha = color.a;
+        float elapsed = 0f;
+
+        while (elapsed < duration)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            color.a = Mathf.SmoothStep(startAlpha, targetAlpha, elapsed / duration);
+            baseReturnFadePanel.color = color;
+            yield return null;
+        }
+
+        color.a = targetAlpha;
+        baseReturnFadePanel.color = color;
     }
 
     public void ReturnToMainMenu()
@@ -169,8 +443,7 @@ public class Pause_Screen_Script : MonoBehaviour
 
             isPaused = true;
             ClosePausePages();
-            pausePanel.SetActive(true);
-            activePausePage = pausePanel;
+            ShowPausePage(pausePanel);
             HideOtherCanvases();
             FreezeGame();
         }
@@ -298,13 +571,13 @@ public class Pause_Screen_Script : MonoBehaviour
 
     private bool IsAnotherScreenOpen()
     {
-        if (screensThatHandleEscape == null)
-            return false;
-
-        foreach (GameObject screen in screensThatHandleEscape)
+        if (screensThatHandleEscape != null)
         {
-            if (screen != null && screen.activeInHierarchy)
-                return true;
+            foreach (GameObject screen in screensThatHandleEscape)
+            {
+                if (screen != null && screen.activeInHierarchy)
+                    return true;
+            }
         }
 
         foreach (InventoryManager inventoryManager in FindObjectsByType<InventoryManager>())
@@ -350,6 +623,7 @@ public class Pause_Screen_Script : MonoBehaviour
                 || behaviour is EventSystem
                 || behaviour is BaseInputModule
                 || behaviour is BaseRaycaster
+                || behaviour is GrassHide
                 || behaviour.transform == pausePanel.transform
                 || behaviour.transform.IsChildOf(pausePanel.transform)
                 || IsInside(behaviour.transform, settingsCanvas)
@@ -511,6 +785,7 @@ public class Pause_Screen_Script : MonoBehaviour
         }
 
         SetPaused(false);
+        CleanupSceneExitHandlers();
 
         if (destroyPersistentPlayer)
         {
@@ -521,6 +796,29 @@ public class Pause_Screen_Script : MonoBehaviour
         }
 
         SceneManager.LoadScene(sceneName, LoadSceneMode.Single);
+    }
+
+    private void CleanupSceneExitHandlers()
+    {
+        foreach (MonoBehaviour behaviour in FindObjectsByType<MonoBehaviour>())
+        {
+            if (behaviour is ISceneExitCleanup cleanup)
+                cleanup.CleanupForSceneExit();
+        }
+    }
+
+    private void RestorePlayerControls(DontDestroy persistentPlayer)
+    {
+        PlayerMovement movement = persistentPlayer.GetComponentInChildren<PlayerMovement>(true);
+        if (movement != null)
+        {
+            movement.enabled = true;
+            movement.SetMovementInputLocked(false);
+        }
+
+        InteractKeys interactKeys = persistentPlayer.GetComponentInChildren<InteractKeys>(true);
+        if (interactKeys != null)
+            interactKeys.EnableShooting(true);
     }
 
     private static void OnSceneLoadedForPlayerCleanup(Scene scene, LoadSceneMode mode)
