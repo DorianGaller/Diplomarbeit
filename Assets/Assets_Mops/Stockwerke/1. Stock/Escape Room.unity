@@ -18492,7 +18492,7 @@ MonoBehaviour:
     cameraBackToPlayer: 0
   - fromPlayer: 1
     text: Ryan? Where the hell am I?
-    voice: {fileID: 0}
+    voice: {fileID: 8300000, guid: 0dc71b9517fc4a044aede1e4bc3c1620, type: 3}
     cameraFocus: {fileID: 0}
     cameraBackToPlayer: 0
   - fromPlayer: 0
@@ -18503,7 +18503,7 @@ MonoBehaviour:
     cameraBackToPlayer: 0
   - fromPlayer: 1
     text: Moving furniture. Real glamorous.
-    voice: {fileID: 0}
+    voice: {fileID: 8300000, guid: 035c07a72f10c714ca6ac256d68e4c85, type: 3}
     cameraFocus: {fileID: 0}
     cameraBackToPlayer: 0
   - fromPlayer: 0
@@ -18518,7 +18518,7 @@ MonoBehaviour:
     cameraBackToPlayer: 0
   - fromPlayer: 1
     text: And the locked door?
-    voice: {fileID: 0}
+    voice: {fileID: 8300000, guid: 46f9597691580c149b11eec0c0f226ef, type: 3}
     cameraFocus: {fileID: 0}
     cameraBackToPlayer: 0
   - fromPlayer: 0
@@ -18529,7 +18529,7 @@ MonoBehaviour:
     cameraBackToPlayer: 0
   - fromPlayer: 1
     text: Got it.
-    voice: {fileID: 0}
+    voice: {fileID: 8300000, guid: 1623f471948010e44a7740428ab950a2, type: 3}
     cameraFocus: {fileID: 0}
     cameraBackToPlayer: 0
   - fromPlayer: 0

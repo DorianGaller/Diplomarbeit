@@ -1422,7 +1422,7 @@ MonoBehaviour:
     cameraBackToPlayer: 0
   - fromPlayer: 1
     text: So I'm the gardener now?
-    voice: {fileID: 0}
+    voice: {fileID: 8300000, guid: d3814f1fb26e7ba419f006feb106d15b, type: 3}
     cameraFocus: {fileID: 0}
     cameraBackToPlayer: 0
   - fromPlayer: 0
@@ -11735,6 +11735,10 @@ PrefabInstance:
     - target: {fileID: 2043248121099713614, guid: 28d3ca600f5e37840a22277d04e4ee80, type: 3}
       propertyPath: m_Name
       value: Main Character
+      objectReference: {fileID: 0}
+    - target: {fileID: 4428682794481181903, guid: 28d3ca600f5e37840a22277d04e4ee80, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5915155793719968739, guid: 28d3ca600f5e37840a22277d04e4ee80, type: 3}
       propertyPath: m_AnchorMax.y

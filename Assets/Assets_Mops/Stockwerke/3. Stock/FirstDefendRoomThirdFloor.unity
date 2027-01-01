@@ -1703,7 +1703,7 @@ MonoBehaviour:
     cameraBackToPlayer: 0
   - fromPlayer: 1
     text: And the welcome committee?
-    voice: {fileID: 0}
+    voice: {fileID: 8300000, guid: 9cbeb88c731e84149863b2001a9cdc2c, type: 3}
     cameraFocus: {fileID: 0}
     cameraBackToPlayer: 0
   - fromPlayer: 0
@@ -4890,7 +4890,7 @@ MonoBehaviour:
     cameraBackToPlayer: 0
   - fromPlayer: 1
     text: Told you I'm good with plants.
-    voice: {fileID: 0}
+    voice: {fileID: 8300000, guid: 026812049cf2ae740a60c6f0991f78a9, type: 3}
     cameraFocus: {fileID: 0}
     cameraBackToPlayer: 0
   failLines:

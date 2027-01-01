@@ -36,6 +36,8 @@ public class TouchSceneTransition : MonoBehaviour
     [Header("Fight Room: Tuer hinter dir wieder zu")]
     [Tooltip("Spawner dieses Raums. Beim Durchgehen geht die Tuer wieder zu und der Raum gilt als nicht geschafft. Leer = nichts (z.B. Escape Rooms)")]
     [SerializeField] private EnemySpawn closeRoomOnExit;
+    [Tooltip("Weitere Spawner, die auch zurueckgesetzt werden (Wurzelhalle: Kammer 1 und 2). Sonst leer lassen")]
+    [SerializeField] private EnemySpawn[] alsoCloseOnExit;
 
     private bool triggered = false;
 
@@ -110,6 +112,9 @@ public class TouchSceneTransition : MonoBehaviour
         // Vor TransitionToScene, weil dort sofort gespeichert wird
         if (closeRoomOnExit != null)
             closeRoomOnExit.CloseRoom();
+        if (alsoCloseOnExit != null)
+            foreach (EnemySpawn room in alsoCloseOnExit)
+                if (room != null) room.CloseRoom();
 
 
         if (SceneTransitionManager.Instance != null)

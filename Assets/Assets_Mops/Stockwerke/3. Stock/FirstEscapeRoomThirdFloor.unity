@@ -35246,7 +35246,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!114 &1741446042
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -35311,7 +35311,7 @@ MonoBehaviour:
     cameraBackToPlayer: 0
   - fromPlayer: 1
     text: Smells like a jungle. A weird one.
-    voice: {fileID: 0}
+    voice: {fileID: 8300000, guid: 82fefe59cbfa8ba45a101d49b6e7a346, type: 3}
     cameraFocus: {fileID: 0}
     cameraBackToPlayer: 0
   - fromPlayer: 0
@@ -35321,7 +35321,7 @@ MonoBehaviour:
     cameraBackToPlayer: 0
   - fromPlayer: 1
     text: Gardening. My favorite.
-    voice: {fileID: 0}
+    voice: {fileID: 8300000, guid: 04e68417e70ab80458c302c2bb093206, type: 3}
     cameraFocus: {fileID: 0}
     cameraBackToPlayer: 0
   - fromPlayer: 0
@@ -35337,7 +35337,7 @@ MonoBehaviour:
     cameraBackToPlayer: 0
   - fromPlayer: 1
     text: And if it spots me?
-    voice: {fileID: 0}
+    voice: {fileID: 8300000, guid: bc814e852f80add4d840216d3d904d6e, type: 3}
     cameraFocus: {fileID: 0}
     cameraBackToPlayer: 0
   - fromPlayer: 0
@@ -35353,7 +35353,7 @@ MonoBehaviour:
     cameraBackToPlayer: 0
   - fromPlayer: 1
     text: What happens if I mess it up?
-    voice: {fileID: 0}
+    voice: {fileID: 8300000, guid: af38a1b3e5883164ba28ea4c918ee65a, type: 3}
     cameraFocus: {fileID: 0}
     cameraBackToPlayer: 0
   - fromPlayer: 0
@@ -35369,7 +35369,7 @@ MonoBehaviour:
     cameraBackToPlayer: 0
   - fromPlayer: 1
     text: A flower guarding a keycard. Sure, why not.
-    voice: {fileID: 0}
+    voice: {fileID: 8300000, guid: 1787b9b870d35b243b7c93e972576d6b, type: 3}
     cameraFocus: {fileID: 0}
     cameraBackToPlayer: 0
   - fromPlayer: 0

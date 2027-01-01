@@ -4587,6 +4587,9 @@ MonoBehaviour:
   phoneCall: {fileID: 317409495}
   customLines: []
   ryanVoice: []
+  playerVoice:
+  - {fileID: 8300000, guid: 77038f39a14284f45937e56436e2c702, type: 3}
+  - {fileID: 8300000, guid: d9becd05556aba44e87cde592f7b97b8, type: 3}
 --- !u!58 &1132361166
 CircleCollider2D:
   m_ObjectHideFlags: 0
@@ -12845,6 +12848,9 @@ MonoBehaviour:
   phoneCall: {fileID: 317409495}
   customLines: []
   ryanVoice: []
+  playerVoice:
+  - {fileID: 8300000, guid: dc8e90f6c598b3c4399259fda82cb8c0, type: 3}
+  - {fileID: 8300000, guid: 3176d244a5964264abb9b85a2052fc39, type: 3}
 --- !u!58 &2062842587
 CircleCollider2D:
   m_ObjectHideFlags: 0

@@ -15169,6 +15169,10 @@ MonoBehaviour:
   timeBetweenWaves: 3
   minDistanceFromPlayer: 3
   spawnAreaSize: {x: 15.5, y: 6.38, z: 0}
+  spawnBlockLayer:
+    serializedVersion: 2
+    m_Bits: 0
+  spawnClearance: 0.5
   maxWaves: 2
   endlessWaves: 0
   enemyCountMultiplier: 1
@@ -16449,6 +16453,10 @@ MonoBehaviour:
   timeBetweenWaves: 4
   minDistanceFromPlayer: 4
   spawnAreaSize: {x: 26.8, y: -17.4, z: 10}
+  spawnBlockLayer:
+    serializedVersion: 2
+    m_Bits: 0
+  spawnClearance: 0.5
   maxWaves: 4
   endlessWaves: 0
   enemyCountMultiplier: 1
@@ -25777,6 +25785,10 @@ MonoBehaviour:
   timeBetweenWaves: 4
   minDistanceFromPlayer: 3
   spawnAreaSize: {x: 32.8, y: -19.6, z: 10}
+  spawnBlockLayer:
+    serializedVersion: 2
+    m_Bits: 0
+  spawnClearance: 0.5
   maxWaves: 4
   endlessWaves: 0
   enemyCountMultiplier: 1
@@ -25908,6 +25920,9 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 71ddfa300591de34ab817fd80d744a1f, type: 3}
   - {fileID: 8300000, guid: 131a9b52261cb174f8f2536b96a6f712, type: 3}
   - {fileID: 8300000, guid: 11368514ed17c1b48b1615e24db6144a, type: 3}
+  playerVoice:
+  - {fileID: 8300000, guid: 615d42cd4b8bc4d4a8a1b18eb90df10b, type: 3}
+  - {fileID: 8300000, guid: f7ca8f395ebdb3846b7bd7bdd05027b3, type: 3}
 --- !u!58 &1894470019
 CircleCollider2D:
   m_ObjectHideFlags: 0
