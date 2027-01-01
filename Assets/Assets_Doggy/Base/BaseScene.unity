@@ -23155,6 +23155,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: Main Character
       objectReference: {fileID: 0}
+    - target: {fileID: 3501921893528149758, guid: 28d3ca600f5e37840a22277d04e4ee80, type: 3}
+      propertyPath: m_fontAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: b4ea4ad6f984943d280a7ac6ca87b5c9, type: 2}
+    - target: {fileID: 3501921893528149758, guid: 28d3ca600f5e37840a22277d04e4ee80, type: 3}
+      propertyPath: m_hasFontAssetChanged
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 5352846923737398640, guid: 28d3ca600f5e37840a22277d04e4ee80, type: 3}
       propertyPath: 'screensThatHandleEscape.Array.data[0]'
       value: 

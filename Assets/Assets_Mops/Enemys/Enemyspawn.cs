@@ -90,14 +90,11 @@ public class EnemySpawn : MonoBehaviour, IEscapeInputBlocker
     private bool exitCameraPanActive;
 
     public bool IsCleared { get; private set; }   // NEU – Raum startet nicht mehr automatisch
-<<<<<<< HEAD
     public bool BlocksEscapeInput => exitCameraPanActive;
-=======
-        /// <summary>Kampf laeuft gerade (auch in der Pause zwischen zwei Wellen).</summary>
+    /// <summary>Kampf laeuft gerade (auch in der Pause zwischen zwei Wellen).</summary>
     public bool IsRunning => roomActive && !IsCleared;
     /// <summary>Kampf laeuft und es leben Gegner.</summary>
     public bool WaveRunning => IsRunning && enemiesAlive > 0;
->>>>>>> f28bbac559439477c582896316d31585261ddbf2
 
     public System.Action OnAllWavesCompleted;
     public static event System.Action<GameObject> OnEnemySpawned;   // NEU
