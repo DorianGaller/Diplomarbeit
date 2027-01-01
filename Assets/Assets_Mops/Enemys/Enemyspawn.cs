@@ -89,6 +89,10 @@ public class EnemySpawn : MonoBehaviour
     private bool roomActive = false;
 
     public bool IsCleared { get; private set; }   // NEU – Raum startet nicht mehr automatisch
+        /// <summary>Kampf laeuft gerade (auch in der Pause zwischen zwei Wellen).</summary>
+    public bool IsRunning => roomActive && !IsCleared;
+    /// <summary>Kampf laeuft und es leben Gegner.</summary>
+    public bool WaveRunning => IsRunning && enemiesAlive > 0;
 
     public System.Action OnAllWavesCompleted;
     public static event System.Action<GameObject> OnEnemySpawned;   // NEU

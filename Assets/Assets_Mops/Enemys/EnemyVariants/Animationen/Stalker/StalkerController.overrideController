@@ -1,0 +1,17 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!221 &22100000
+AnimatorOverrideController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: StalkerController
+  m_Controller: {fileID: 9100000, guid: 09c1092a073eec8499df5167661b0928, type: 2}
+  m_Clips:
+  - m_OriginalClip: {fileID: 7400000, guid: cf8a437fad43a2346af7effd0ee45f55, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 00e40a6b50864374b9c30ddef6b33f2f, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: 4a0a4a661fefe9b488a2d2f9fbd95cf4, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: b553cc6fe5f242469ebf8ed9c1e94298, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: 907f899bb6c2c6c43bde6e24e557203b, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 1696d6bd49074829bbd75a3b264f2883, type: 2}

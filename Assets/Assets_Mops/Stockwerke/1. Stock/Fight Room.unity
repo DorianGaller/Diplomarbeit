@@ -1643,6 +1643,10 @@ MonoBehaviour:
   timeBetweenWaves: 4
   minDistanceFromPlayer: 3
   spawnAreaSize: {x: 42.4, y: 21.7, z: 0}
+  spawnBlockLayer:
+    serializedVersion: 2
+    m_Bits: 0
+  spawnClearance: 0.5
   maxWaves: 4
   endlessWaves: 0
   enemyCountMultiplier: 1
@@ -2941,6 +2945,10 @@ MonoBehaviour:
   timeBetweenWaves: 3
   minDistanceFromPlayer: 3
   spawnAreaSize: {x: 17.7, y: 5.54, z: 0}
+  spawnBlockLayer:
+    serializedVersion: 2
+    m_Bits: 0
+  spawnClearance: 0.5
   maxWaves: 3
   endlessWaves: 0
   enemyCountMultiplier: 1
@@ -114891,6 +114899,10 @@ MonoBehaviour:
   timeBetweenWaves: 4
   minDistanceFromPlayer: 3
   spawnAreaSize: {x: 30.2, y: 13.5, z: 0}
+  spawnBlockLayer:
+    serializedVersion: 2
+    m_Bits: 0
+  spawnClearance: 0.5
   maxWaves: 3
   endlessWaves: 0
   enemyCountMultiplier: 1
@@ -115056,6 +115068,9 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 440bf6c8bbe1f6c49abb9e40f624d7b3, type: 3}
   - {fileID: 8300000, guid: 2fab884d5ea97044ba46dfecdbe74b50, type: 3}
   - {fileID: 8300000, guid: 1171c2116718bce4c80e4fd3356751c0, type: 3}
+  playerVoice:
+  - {fileID: 8300000, guid: 9f0ae356db6234942ac1d22d63f83243, type: 3}
+  - {fileID: 8300000, guid: 89c68a3d6f2e5a947b5c913ba5977289, type: 3}
 --- !u!1 &889303026
 GameObject:
   m_ObjectHideFlags: 0
@@ -115496,6 +115511,9 @@ MonoBehaviour:
   - {fileID: 0}
   - {fileID: 8300000, guid: 5fb797199e03d8246950e7ff6510698e, type: 3}
   - {fileID: 8300000, guid: d97ba19c892d9d641a53076684bcf1e8, type: 3}
+  playerVoice:
+  - {fileID: 8300000, guid: 2c7a4833830ad384b8fa1add0667ae3e, type: 3}
+  - {fileID: 8300000, guid: 3c6a1a9bde092e446bf17f5c180213cb, type: 3}
 --- !u!1 &1057173210
 GameObject:
   m_ObjectHideFlags: 0
@@ -117024,6 +117042,10 @@ MonoBehaviour:
   timeBetweenWaves: 4
   minDistanceFromPlayer: 3
   spawnAreaSize: {x: 21.9, y: 11.9, z: 0}
+  spawnBlockLayer:
+    serializedVersion: 2
+    m_Bits: 0
+  spawnClearance: 0.5
   maxWaves: 2
   endlessWaves: 0
   enemyCountMultiplier: 1
@@ -117274,6 +117296,10 @@ MonoBehaviour:
   timeBetweenWaves: 3
   minDistanceFromPlayer: 3
   spawnAreaSize: {x: 17.7, y: 5.54, z: 0}
+  spawnBlockLayer:
+    serializedVersion: 2
+    m_Bits: 0
+  spawnClearance: 0.5
   maxWaves: 3
   endlessWaves: 0
   enemyCountMultiplier: 1
@@ -118278,6 +118304,10 @@ MonoBehaviour:
   timeBetweenWaves: 3
   minDistanceFromPlayer: 3
   spawnAreaSize: {x: 17.7, y: 5.54, z: 0}
+  spawnBlockLayer:
+    serializedVersion: 2
+    m_Bits: 0
+  spawnClearance: 0.5
   maxWaves: 3
   endlessWaves: 0
   enemyCountMultiplier: 1
@@ -118934,6 +118964,10 @@ MonoBehaviour:
   incomingText: {fileID: 363857653}
   answerKey: 32
   playOnStart: 0
+  lockPlayerDuringCall: 0
+  playOnTriggerEnter: 0
+  cameraMoveTime: 0.8
+  cameraZoom: 0
   messageArea: {fileID: 1699863913}
   messageTemplate: {fileID: 1491813899}
   rowSpacing: 150
@@ -119089,6 +119123,9 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 83550f088427cc245ba9632ed13dbf08, type: 3}
   - {fileID: 8300000, guid: 937ee2b5ed4086443918f1d198cd45be, type: 3}
   - {fileID: 8300000, guid: 29ff0806c7d487246aff57dc90af7766, type: 3}
+  playerVoice:
+  - {fileID: 8300000, guid: f79813d5a2f61f64d9cf2cd81f0daed0, type: 3}
+  - {fileID: 8300000, guid: 42501e592eff66e4b99ceeec8a3933db, type: 3}
 --- !u!1 &1999724636
 GameObject:
   m_ObjectHideFlags: 0

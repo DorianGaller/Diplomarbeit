@@ -10,7 +10,7 @@ using System.Collections;
 [RequireComponent(typeof(Collider2D))]
 public class EnemyIntroRoom : MonoBehaviour
 {
-    public enum IntroKind { Melee, Dash, Robot, Hacker, SporePod, PrunerDrone }
+    public enum IntroKind { Melee, Dash, Robot, Hacker, SporePod, PrunerDrone, Stalker }
 
     [Header("Raum")]
     [SerializeField] private IntroKind kind = IntroKind.Melee;
@@ -25,6 +25,9 @@ public class EnemyIntroRoom : MonoBehaviour
 
     [Tooltip("Ryans Aufnahmen in der Reihenfolge SEINER Zeilen (Spieler-Zeilen ueberspringen). Leeres Feld = diese Zeile ohne Ton")]
     [SerializeField] private AudioClip[] ryanVoice;
+
+    [Tooltip("Aufnahmen vom Spieler in der Reihenfolge SEINER Zeilen (Ryans Zeilen ueberspringen). Leeres Feld = diese Zeile ohne Ton")]
+    [SerializeField] private AudioClip[] playerVoice;
 
     // Gespraech laeuft schon (ueberlebt das Neuladen der Szene zwischen den Raeumen)
     private static bool callStarted;
@@ -60,7 +63,7 @@ public class EnemyIntroRoom : MonoBehaviour
         if (phoneCall != null && part.Length > 0)
         {
             // Hacker = eigener Anruf (klingelt + legt auf), unabhaengig vom Gespraech im 1. Stock
-            bool standalone = kind == IntroKind.Hacker;
+            bool standalone = kind == IntroKind.Hacker || kind == IntroKind.Stalker;
             bool ring = standalone || kind == IntroKind.Melee || kind == IntroKind.SporePod || !callStarted;
             bool hangUp = standalone || kind == IntroKind.Robot || kind == IntroKind.PrunerDrone;
             if (!standalone)
@@ -73,6 +76,11 @@ public class EnemyIntroRoom : MonoBehaviour
         if (showcaseEnemy != null)
         {
             SetShowcaseHittable(true);
+
+
+            // Stalker: tarnt sich jetzt vor den Augen des Spielers
+            StalkerCloak cloak = showcaseEnemy.GetComponent<StalkerCloak>();
+            if (cloak != null) cloak.enabled = true;
 
             while (showcaseEnemy != null)   // wird beim Tod zerstoert
                 yield return null;
@@ -181,6 +189,17 @@ public class EnemyIntroRoom : MonoBehaviour
                     Ryan("Preem. Scrap this one, then the rest. Ryan out.")
                 };
 
+            case IntroKind.Stalker:
+                return new[]
+                {
+                    Ryan("Root hall. VERDANT's right above you now. Everything in here belongs to it."),
+                    You("Feels like the walls are breathing."),
+                    RyanLook("They are. And you're not alone. Something got out of those tanks downstairs. We call it the Stalker."),
+                    RyanBack("It bends light. Watch for the shimmer, and stay near the glowing mushrooms."),
+                    You("So I shoot at nothing and hope."),
+                    Ryan("Shoot at the nothing that moves. Ryan out.")
+                };
+
 
             default:
                 return new[]
@@ -196,20 +215,20 @@ public class EnemyIntroRoom : MonoBehaviour
         }
     }
 
-    // Haengt die Aufnahmen der Reihe nach an Ryans Zeilen
+    // Haengt die Aufnahmen der Reihe nach an die Zeilen (Ryan und Spieler getrennt gezaehlt)
     private void AttachVoices(TutorialManager.CallLine[] part)
     {
-        if (ryanVoice == null || ryanVoice.Length == 0) return;
-
-        int v = 0;
+        int r = 0;
+        int p = 0;
         foreach (TutorialManager.CallLine line in part)
         {
-            if (line == null || line.fromPlayer) continue;
-            if (v >= ryanVoice.Length) break;
+            if (line == null) continue;
 
-            if (line.voice == null)
-                line.voice = ryanVoice[v];
-            v++;
+            AudioClip[] clips = line.fromPlayer ? playerVoice : ryanVoice;
+            int i = line.fromPlayer ? p++ : r++;
+
+            if (line.voice == null && clips != null && i < clips.Length)
+                line.voice = clips[i];
         }
     }
 
